@@ -407,6 +407,10 @@ input.mdedin::-webkit-outer-spin-button,input.mdedin::-webkit-inner-spin-button{
 .eqacts{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
 .adj3{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
 .adj3 .note{margin:0 0 4px}
+.dedrow{font-size:12.5px;color:var(--muted);margin:0 0 7px}.dedrow select{font:inherit;color:var(--ink);padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-left:6px}
+.dedc{display:block;min-width:360px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 6px;max-width:640px}
+.dedc b{display:block;font-size:13.5px}.dedc span{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}.dedc em{font-style:normal;font-weight:800;color:var(--warn)}.dedc .btn{margin-top:8px}
+.ded2{display:inline-block;margin-left:8px}.ded2 summary{cursor:pointer;color:var(--ac2);font-weight:700}.ded2 input{font:inherit;width:110px;text-align:right;padding:5px 8px;border:1px solid var(--line);border-radius:8px}.ded2[open]{display:block;margin:7px 0 0}
 /* 改善①：要確認セルの予想＋誘導 */
 .predA{margin-bottom:8px;font-size:13px}
 .predA .who2{color:var(--ok);font-weight:800}
@@ -1031,11 +1035,94 @@ body{padding-bottom:30px}
   .h4doors{gap:8px} .h4door{min-height:146px;padding:14px 6px 12px} .h4door b{font-size:13px}
 }
 </style>
+<style>
+/* ===== （改善13 2026-12-16）消込の作業画面 ===== */
+#pane-shokomi{--grad:var(--h4ac);--grad-soft:none;--glow:none;--shadow:none;--ac:var(--h4ac);--ac2:var(--h4ach);--ac-soft:color-mix(in srgb,var(--h4ac) 10%,var(--panel))}
+.drawer:not(.open),.helppanel:not(.open){box-shadow:none}
+#pane-shokomi .wlnav{display:flex;flex-wrap:wrap;gap:4px 26px;border-bottom:1px solid var(--line);margin:0 0 18px}
+#pane-shokomi .wlnav button{border:0;background:none;font:inherit;font-size:16px;font-weight:700;color:var(--muted);padding:10px 2px 12px;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer}
+#pane-shokomi .wlnav button:hover{color:var(--ink)}
+#pane-shokomi .wlnav button.on{color:var(--ink);border-bottom-color:var(--h4ac)}
+#pane-shokomi .wlnav b{font-variant-numeric:tabular-nums;margin-left:5px;color:var(--h4ac)}
+#pane-shokomi .wlnav button:focus-visible,#wlWork .wlitem:focus-visible,#wlClose button:focus-visible{outline:3px solid var(--h4ac);outline-offset:2px}
+.wlv{display:none}.wlv.on{display:block}
+#wlWork #stepMatch{background:none;border:0;box-shadow:none;padding:0;margin:0}
+#wlWork #stepMatch>.desc,#wlWork #deptTabs,#wlWork #resTabs [data-t="all"],#wlWork .rvbar{display:none}
+#wlWork #resTabs{margin:0 0 14px}
+#resBody.wlmd{display:grid;grid-template-columns:minmax(270px,350px) minmax(0,1fr);border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden;min-height:440px}
+.wllist{border-right:1px solid var(--line);overflow:auto;max-height:calc(100vh - 235px);min-height:440px}
+.wllist h4{margin:0;padding:14px 16px 6px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.wlitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;width:100%;text-align:left;border:0;border-left:4px solid transparent;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;padding:9px 14px 9px 12px;cursor:pointer}
+.wlitem:hover{background:color-mix(in srgb,var(--h4ac) 5%,transparent)}
+.wlitem.on{background:color-mix(in srgb,var(--h4ac) 11%,transparent);border-left-color:var(--h4ac)}
+.wlitem .n{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wlitem .a{font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.wlitem .d,.wlitem .h{font-size:12.5px;color:var(--muted)}.wlitem .h{text-align:right}
+.wlbulk{padding:12px 14px}
+.wlright{min-width:0;padding:20px 26px 26px;overflow:auto;max-height:calc(100vh - 235px)}
+.wlhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}
+.wlhead .w{font-size:19px;font-weight:700}.wlhead .m{font-size:13px;color:var(--muted);width:100%;order:3}
+.wlhead .y{font-size:27px;font-weight:700;font-variant-numeric:tabular-nums;margin-left:auto}
+.wlright .twrap,#stepMatch .wlright .twrap{max-height:none;overflow:visible;border:0;box-shadow:none;border-radius:0;background:none}
+.wlright>.twrap>table,.wlright>.twrap>table>tbody{display:block;width:100%;background:none}
+.wlright>.twrap>table>thead,.wlright>.twrap>table>tbody>tr{display:none!important}
+.wlright>.twrap>table>tbody>tr.wlsel{display:block!important;background:none!important;box-shadow:none!important}
+.wlright>.twrap>table>tbody>tr.wlsel>td{display:block;border:0;padding:0;background:none!important;box-shadow:none!important;width:auto;text-align:left}
+.wlright>.twrap>table>tbody>tr.wlsel:not(.detail)>td:nth-child(-n+3){display:none}
+#wlWork .wlright td.act .btn[data-tgl]{display:none}
+.wlright .eqwrap{max-width:none}.wlright .dedadd{color:var(--h4ac);border-color:var(--line)}
+#wlWork .wlright td.act .btn:not([data-tgl]){display:inline-block;width:auto;font-size:14px;padding:9px 15px;margin:0 8px 8px 0}
+#wlWork .wlright .act2,.wlright .moreact .acts2 .btn{margin:0!important}
+.wlright .bd{margin:14px 0 0;border:0;border-radius:0;padding:0;background:none;box-shadow:none;animation:none}
+.wlright .bd .eqcard{max-width:none;border:0;border-radius:0;padding:0;background:none;box-shadow:none;margin:0}
+.wlright .eqwrap .mtbl{font-size:14px}.wlright .mtbl th{font-size:12.5px;background:none;color:var(--muted)}.wlright .mtbl td{padding:10px 8px}.wlright .mtbl .mwk{font-weight:600}
+.wlright .malt{margin:0 0 18px}.wlright .eqhd{font-size:14.5px}
+.wlright .dedc{min-width:0;max-width:none;border-radius:8px;padding:13px 15px;display:flex;gap:14px;align-items:center;justify-content:space-between}
+.wlright .dedc b{font-size:15px}.wlright .dedc span{font-size:13.5px}.wlright .dedc .btn{margin:0;flex:none}
+.wlright .predA{font-size:16px;margin-bottom:12px}.wlright .predA .mut{font-size:13.5px}
+.wlright .btn.mini{font-size:14px;padding:9px 15px;min-height:40px}
+.wlright .moreact{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}.wlright .moreact>summary{display:none}
+.wlright details.moreact .acts2{position:static;display:flex;flex-direction:row;flex-wrap:wrap;margin:0;gap:8px;border:0;box-shadow:none;padding:0;background:none;min-width:0}
+.wlright .moreact::before{content:"請求に付けない入金のとき";display:block;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.wlright .needhelp{margin-top:14px}
+.wlright .spwrap{border:0;background:none;padding:0;margin:0}.wlright .spcard{display:none;border:0;padding:0;background:none}.wlright .spcard.wlsel{display:block}
+.wlback{display:none}
+.wldone{padding:70px 20px;text-align:center}.wldone h3{font-size:21px;margin:0 0 6px}.wldone p{margin:0 0 20px;color:var(--muted)}
+.wlgo{border:0;border-radius:8px;background:var(--h4ac);color:#fff;font:inherit;font-size:15.5px;font-weight:700;padding:12px 24px;cursor:pointer}.wlgo:hover{background:var(--h4ach)}.wlgo:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+.wlsub{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:9px 15px;cursor:pointer}
+#wlClose .in{max-width:860px}
+#wlClose .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 16px}#wlClose .top h2{margin:0;font-size:21px}
+#wlClose select{font:inherit;font-size:15px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+#wlClose table{display:table;width:100%;table-layout:auto;border-collapse:collapse;background:var(--panel)}
+#wlClose .sum{border-top:2px solid var(--ink)}#wlClose .sum tbody{display:table-row-group}#wlClose .sum tr{display:table-row}#wlClose .sum td:first-child{width:99%}#wlClose .sum td{padding:10px 6px;border-bottom:1px solid var(--line);font-size:15px}
+#wlClose .sum td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#wlClose .sum tr.t td{font-weight:700;font-size:17px;border-bottom:2px solid var(--ink)}
+#wlClose .sum .mut{color:var(--muted);font-size:13px}
+#wlClose h3{font-size:16px;margin:30px 0 8px}
+#wlClose .ck{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}#wlClose .ck li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--line)}
+#wlClose .ck .s{font-weight:700;font-size:13.5px;color:var(--h4ac)}#wlClose .ck .ng .s{color:#a8321a}#wlClose .ck .wn .s{color:#8a5300}
+@media (prefers-color-scheme:dark){#wlClose .ck .ng .s{color:#ff9b85}#wlClose .ck .wn .s{color:#f0bd6a}}
+#wlClose .ck small{display:block;color:var(--muted);font-size:13px;line-height:1.6}
+#wlClose details{margin-top:10px}#wlClose summary{cursor:pointer;font-weight:600;padding:8px 0}
+#wlClose details td,#wlClose details th{font-size:13.5px;padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}#wlClose details td.r,#wlClose details th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#wlClose .end{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#wlClose .shut{border-left:5px solid var(--h4ac);padding:4px 0 4px 16px;margin:0 0 20px;font-size:17px;font-weight:700}#wlClose .shut small{display:block;font-weight:400;font-size:13.5px;color:var(--muted)}#wlClose .shut .chg{color:#a8321a}
+#tabCollect .rc thead .grp .gp{background:var(--h4bu)!important}#tabCollect .rc thead .grp .gi{background:var(--h4ac)!important}
+@media(max-width:820px){
+ #tabCollect .cksummary{display:block!important}#tabCollect .cksummary>*{width:auto!important;min-width:0!important;margin-bottom:10px}#tabCollect .b4{display:grid!important;grid-template-columns:1fr 1fr!important;min-width:0!important}
+ #tabCollect #collectBody,#tabCollect .twrap{overflow-x:auto;max-width:100%}#tabCollect .step{padding-left:12px;padding-right:12px}
+ #resBody.wlmd{display:block;min-height:0;overflow:visible}.wllist{border-right:0;max-height:none;min-height:0}.wlright{display:none;max-height:none;padding:16px}
+ #resBody.wlmd.wlopen .wllist{display:none}#resBody.wlmd.wlopen .wlright{display:block}
+ .wlback{display:inline-block;margin-bottom:14px}.wlhead .y{margin-left:0;width:100%}
+ .wlright .dedc{display:block}.wlright .dedc .btn{margin-top:10px}.wlright .meqbox,.wlright .detail td{overflow-x:auto}
+ #pane-shokomi .wlnav{gap:0 18px}#pane-shokomi .wlnav button{font-size:14.5px}
+ #wlClose .ck li{grid-template-columns:52px minmax(0,1fr)}#wlClose .ck li .wlsub{grid-column:2;justify-self:start}#wlClose .in details{overflow-x:auto}
+}
+</style>
 </head>
 <body>
 <header class="h4tb">
   <div class="h4tb-in">
-    <div class="h4logo"><i></i>入金消込 <span class="h4ver">2026-12-16版（改善9）</span></div>
+    <div class="h4logo"><i></i>入金消込 <span class="h4ver">2026-12-16版（改善13）</span></div>
     <div class="h4mon"><button id="h4Prev" aria-label="前の月">‹</button><div class="h4ml"><b id="h4MText">—</b><span class="h4mb" id="h4MBadge">今月</span></div><button id="h4Next" aria-label="次の月">›</button></div>
     <span class="h4sp"></span>
     <button class="h4help" id="helpBtn">？ 使い方</button>
@@ -1160,12 +1247,13 @@ body{padding-bottom:30px}
 
   <!-- ===== ペイン：消込 ===== -->
   <section class="mpane" id="pane-shokomi">
-  <div class="panehd">
-    <button class="rvbtn clear" id="openReview"><span id="reviewLabel">✓ 要確認はありません</span></button>
-  </div>
-  <div id="tabCollect">
+  <button hidden id="openReview"><span id="reviewLabel"></span></button>
+  <div class="wlnav" role="tablist" aria-label="消込"><button type="button" role="tab" data-wl="work">入金を消し込む<b id="wlN"></b></button><button type="button" role="tab" data-wl="claims">請求ごとに見る</button><button type="button" role="tab" data-wl="close">合わせて締める</button></div>
+  <div class="wlv" id="wlWork"></div>
+  <div class="wlv" id="wlClose"></div>
+  <div class="wlv" id="tabCollect">
   <div class="step">
-    <h2>入金状況</h2>
+    <h2>請求ごとの入金</h2>
     <p class="desc">取り込んだ予定表の1件ごとに、入金が来たかを表示。<b>一致／合算で一致／要確認／一本の振込／未入金</b>。銀行入金は裏で累積し、予定表の各行に突き合わせます。</p>
     <div class="scopetabs" id="scopeWrap">
       <label class="scope-l">📄 表示：</label>
@@ -1233,8 +1321,8 @@ body{padding-bottom:30px}
     <p class="desc">自動で当たらなかった入金だけ。候補は選択済み。基本は<b>そのまま確定</b>、差が出た時だけ控除を入れます。<b>一本の振込（部門またぎ）は🔗付き</b>。</p>
     <div class="depttabs" id="deptTabs"></div>
     <div class="tabs" id="resTabs">
-      <button data-t="review" class="on">未処理 <span id="cReview"></span></button>
-      <button data-t="held">🕒 保留 <span id="cHeld"></span></button>
+      <button data-t="review" class="on">残り <span id="cReview"></span></button>
+      <button data-t="held">保留 <span id="cHeld"></span></button>
       <button data-t="matched">消込済み <span id="cMatched"></span></button>
       <button data-t="orphan">予定表にない <span id="cOrphan"></span></button>
       <button data-t="all">すべて</button>
@@ -1256,6 +1344,8 @@ body{padding-bottom:30px}
     <button data-mt="excl">除外名義 <span id="exNameTabN" class="muted"></span></button>
   </div>
   <div id="mpaneLink">
+  <div class="step" id="oddStep" style="display:none"><h2>名前が違う登録 <span id="oddN"></span></h2><p class="desc">振込の名前と登録先の読みが違います。個人名と屋号のように正しいものもあります。「合っている」を押すまで、自動では消し込みません。</p><div id="oddBody"></div></div>
+
   <!-- 名義の紐づけ -->
   <div class="step">
     <h2>名義の紐づけ（銀行の振込名義 → 請求先）</h2>
@@ -1560,7 +1650,7 @@ function readXlsx(buf){
     const sx=fflate.strFromU8(zip['xl/sharedStrings.xml']);
     const doc=new DOMParser().parseFromString(sx,'application/xml');
     const sis=doc.getElementsByTagName('si');
-    for(let i=0;i<sis.length;i++){ const ts=sis[i].getElementsByTagName('t'); let s=''; for(let j=0;j<ts.length;j++) s+=ts[j].textContent; shared.push(s); }
+    for(let i=0;i<sis.length;i++){ const ts=sis[i].getElementsByTagName('t'); let s=''; for(let j=0;j<ts.length;j++){ let p=ts[j].parentNode; if(p&&(p.localName||p.nodeName)==='rPh') continue; s+=ts[j].textContent; } shared.push(s); }
   }
   // セル→grid
   const grid={}; // grid[row][col]=value
@@ -1624,6 +1714,23 @@ function parseDoboku(grid){
     }
   }
   return entries;
+}
+/* （改善11）繰越残高＝前の月までに請求して、まだ入っていない分。予定額が0円の工事にもある */
+function parseDobokuCarry(grid){
+  const rows=Object.keys(grid).map(Number).sort((a,b)=>a-b), out=[]; let cur=null;
+  for(const r of rows){ const row=grid[r], B=String(row.B==null?'':row.B).trim(), C=row.C;
+    if(/^\d{5,6}-\d{2}$/.test(B)){ cur={no:B,name:(C||'').toString().trim()}; continue; }
+    if(cur && /^\d{1,2}$/.test(B) && C){ const a=toInt(row.I); if(a!=null&&a>0) out.push({type:'土木',dept:'土木',請求先:String(C).trim(),工事名:cur.name,工事番号:cur.no,amount:a,締日:B,回収予定日:(row.F!=null?String(row.F).trim():''),繰越:true,row:null}); } }
+  return out;
+}
+let _cyK='', _cyV=[];
+function carryAll(){   // その工事が最初に出てくる月の繰越だけを使う（次の月の繰越は、前の月の請求として既に持っているため）
+  const S=(typeof planSnaps!=='undefined'?planSnaps:[]).filter(s=>s.dept==='土木'&&s.periodKey).slice().sort((a,b)=>String(a.periodKey).localeCompare(String(b.periodKey)));
+  S.forEach(s=>{ if(!s.carry&&s.grid){ s.carry=parseDobokuCarry(s.grid); } (s.carry||[]).forEach(e=>{ e.snapId=s.sid; }); });
+  const k=S.map(s=>s.sid+':'+(s.entries||[]).length+':'+(s.carry||[]).length).join('|'); if(k===_cyK) return _cyV;
+  const seen=new Set(), out=[], id=e=>(e.工事番号||'')+'|'+normPayee(e.請求先);
+  S.forEach(s=>{ (s.carry||[]).forEach(e=>{ if(!seen.has(id(e))) out.push(e); }); (s.entries||[]).concat(s.pickKoji||[],s.carry||[]).forEach(e=>seen.add(id(e))); });
+  _cyK=k; _cyV=out; return out;
 }
 /* v2.3 候補用：予定額0円・マイナス（相殺）の工事も「選べる候補」として拾う。自動消込には使わない（amount:0・予定外フラグ）＝誤消込しない。前月に請求済みで今月回収予定0の工事に入金が来ても選べるように。 */
 function parseDobokuPick(grid){
@@ -1786,8 +1893,28 @@ function nameRel(depName,payee){   // 'like'＝似ている／'unlike'＝はっ�
   return ok?'like':'unlike';
 }
 function nameClash(depName,payee){ return nameRel(depName,payee)==='unlike'; }
+/* ===== （改善10）名前がはっきり違う登録は、人が「合っている」と言うまで自動で使わない ===== */
+let nameCk={};   // 名義＋請求先 -> {v:'ok'|'ng', at}。予定表と一緒に共有する
+const MNAMECK='nyukin_nameck';
+function nckKey(nk,p){ return nk+'|'+normPayee(p); }
+function saveNameCk(){ try{ localStorage.setItem(MNAMECK,JSON.stringify(nameCk)); }catch(e){} }
+function setNameCk(nk,p,v){ nameCk[nckKey(nk,p)]={v:v,at:Date.now()}; saveNameCk(); }
+function dropNg(){ Object.keys(master).forEach(nk=>{ const a=(master[nk]||[]).filter(p=>{ const c=nameCk[nckKey(nk,p)]; return !(c&&c.v==='ng'); }); if(a.length) master[nk]=a; else delete master[nk]; }); }
+function mergeNameCk(o){ let ch=false; Object.keys(o||{}).forEach(k=>{ const a=o[k], b=nameCk[k]; if(a&&a.v&&(!b||(a.at||0)>(b.at||0))){ nameCk[k]={v:a.v,at:a.at||0}; ch=true; } }); if(ch) saveNameCk(); dropNg(); }
+function nameOdd(name,payee){   // 読みが分かっていて、名義の読みと重ならない時だけ true（読みが分からない相手は疑わない）
+  const kana=normKana(name), ks=kanaOfPayee(payee).concat(_kbits(payee)).filter(k=>/[ァ-ヴ]/.test(k));
+  if(kana.length<2 || !ks.length || /[一-龠]/.test(kana)) return false;
+  return nameRel(name,payee)==='unlike';
+}
+function nameHeld(nk,name,payee){ if(!nameOdd(name,payee)) return false; const c=nameCk[nckKey(nk,payee)]; return !(c&&c.v==='ok'); }
+function oddList(){ const o=[]; Object.keys(master).sort().forEach(nk=>(master[nk]||[]).forEach(p=>{ if(nameHeld(nk,nk,p)) o.push({nk,p}); })); return o; }
 /* ===== 照合 ===== */
-function depKey(d){ return d.src+'|'+d.date+'|'+d.amount+'|'+d.name; }
+function depKey(d){ return d.src+'|'+d.date+'|'+d.amount+'|'+d.name+(d.seq>1?'|#'+d.seq:''); }
+function numberDeps(list){   // （改善10）同じファイルの中に、残高まで違う同じ入金が並んでいたら2本目から番号を付ける。行が丸ごと同じものは1本のまま
+  const n={}, seen=new Set(), out=[];
+  list.forEach(d=>{ const k=d.src+'|'+d.date+'|'+d.amount+'|'+d.name; const rk=k+'\u0001'+(d.raw||''); if(seen.has(rk)) return; seen.add(rk); n[k]=(n[k]||0)+1; if(n[k]>1) d.seq=n[k]; out.push(d); });
+  return out;
+}
 function amtMatch(entry,amount){ return entry.amount===amount || (entry.altAmount&&entry.altAmount===amount); }
 function planAmt(e){ return e.amount || e.altAmount || 0; }
 function tolOK(dep,plan){ return plan>dep && (plan-dep)<=1100; } // 一本の手数料差は¥1,100以下のみ（それ超は手数料でなく控除/別要因＝候補にしない）。まとめ払いの控除はsubsetCombosの6%枠で別判定
@@ -1835,7 +1962,11 @@ function entriesOtherMonths(){ const cur=new Set(allEntries().map(_eid)); const 
 function matchEntries(){ const seen=new Set(), out=[];
   (typeof planSnaps!=='undefined'?planSnaps:[]).slice().sort((a,b)=>String(a.periodKey||'999999').localeCompare(String(b.periodKey||'999999'))||String(a.dept).localeCompare(String(b.dept)))
     .forEach(s=>(s.entries||[]).forEach(e=>{ const id=_eid(e); if(seen.has(id)) return; seen.add(id); out.push(e); }));
+  carryAll().forEach(e=>out.push(e));
   return out.length?out:allEntries(); }
+function nearDue(e,d){ const u=dueOf(e), x=_pd(normDate(d.date)); return !u||!x||Math.abs(x-u)/864e5<=45; }   // （改善11）予定日から45日より離れた入金は、金額が同じでも自動にしない（毎月同じ額の入金を古い請求に付けないため）
+function corpKey(p){   // 同じ会社の支店・施設をひとまとめにする目印（候補づくりだけに使う）
+  const t=String(p||'').normalize('NFKC').replace(/株式会社|有限会社|合同会社|医療法人社団|医療法人|社会福祉法人|学校法人|NPO法人|\((株|有|名|医)\)/g,' ').trim().split(/\s+/)[0]||''; const c=_coreName(t); return c.length>=3?c:''; }
 /* 同じ請求が2つ以上の月にあるときは1つの月にしぼる。土木＝入金日にいちばん近い入金予定日（同じ近さなら古い月）／弥生＝最初に載った月
    byWork=true は工事（請求先コード）ごと＝組合せに同じ請求を2回入れないため。false は請求先と金額が同じもの全部で見る */
 function oneMonth(list,dateStr,byWork){
@@ -1886,6 +2017,11 @@ function runMatch(){
     const c=confirmed[k]; if(c){ const e=findEntry(c); if(e) claimed.add(_eid(e)); }
     const mc=multiConfirm[k]; if(mc&&mc.done&&mc.combo) mc.combo.forEach(id=>claimed.add(id));
   })); }catch(_c){}
+  // （改善11）一部だけ入った請求の「残り」。次に残りとぴったりの入金が来たら、それで埋める
+  const openAmt={}; { const used={}; const _sn=new Set();
+    bankFiles.forEach(bf=>bf.deposits.forEach(d=>{ const k=depKey(d); if(_sn.has(k)) return; _sn.add(k); const c=confirmed[k]; if(c){ const e=findEntry(c); if(e) used[_eid(e)]=(used[_eid(e)]||0)+d.amount+Math.min(c.fee||0,1100)+_koujoSum(c.koujo); }
+      const mc=multiConfirm[k]; if(mc&&mc.done) entriesByEids(mc.combo||[]).forEach(e=>{ used[_eid(e)]=(used[_eid(e)]||0)+planAmt(e)-restOf(mc,_eid(e)); }); }));
+    entries.forEach(e=>{ const u=used[_eid(e)]; if(u>0&&planAmt(e)-u>0) openAmt[_eid(e)]=planAmt(e)-u; }); }
   const free=e=>!claimed.has(_eid(e));
   let autoLearned=false; const FEEMAX=1100;
   // （改善3 2026-12-15）早い者勝ちをやめる：名前の分からない入金を金額だけで自動にするとき、
@@ -1894,7 +2030,6 @@ function runMatch(){
   try{ const _sd=new Set(); const _ents=entries;
     bankFiles.forEach(bf=>bf.deposits.forEach(d=>{ const k=depKey(d); if(_sd.has(k)) return; _sd.add(k);
       if(ignoreSet.has(k)||ignoreNames.has(normName(d.name))||prevSet.has(k)||holdSet.has(k)||confirmed[k]) return;
-      if((master[normName(d.name)]||[]).length) return;
       _ents.forEach(e=>{ if(amtMatch(e,d.amount) || (tolOK(d.amount,planAmt(e)) && (planAmt(e)-d.amount)<=FEEMAX)){ const id=_eid(e); demand[id]=(demand[id]||0)+1; } });
     })); }catch(_dm){}
   const alone=e=>(demand[_eid(e)]||0)<=1;   // この請求を欲しがっている入金が1本だけ   // 🅐 少額手数料差の自動採用は絶対額でこの範囲まで（銀行手数料/少額協力費）
@@ -1910,23 +2045,28 @@ function runMatch(){
     if(cf){ const e=findEntry(cf); if(e){ results.push({d,key,status:'matched',entry:e,fee:cf.fee||0,koujo:cf.koujo||null,auto:!!cf.auto}); return; } }
     let payeeList=master[normName(d.name)]||[];
     let byTokui=false;
+    const stop=noAutoSet.has(key) || payeeList.some(p=>nameHeld(normName(d.name),d.name,p));   // 自動にしない（取り消した入金／名前がはっきり違う登録）
     if(!payeeList.length){ const bt=resolveByTokui(d.name); if(bt.length){ payeeList=bt; byTokui=true; } }   // 得意先マスタで名前解決（金額も合えば自動確定・複数該当は候補提示）
     const pool = payeeList.length ? entries.filter(e=>payeeList.some(p=>normPayee(p)===normPayee(e.請求先))) : [];
+    if(payeeList.length && !stop){ const op=pool.filter(e=>openAmt[_eid(e)]===d.amount); if(op.length===1 && !pool.some(e=>free(e)&&amtMatch(e,d.amount))){   // 残りとぴったり
+      const e0=op[0]; delete openAmt[_eid(e0)]; confirmed[key]={at:Date.now(),payee:e0.請求先,type:e0.type,row:e0.row||null,dept:e0.dept||null,工事番号:e0.工事番号||null,工事名:e0.工事名||null,amt:planAmt(e0),sk:_eid(e0),fee:0,auto:true,rest:true,cross:true};
+      const prev=results.concat().find(x=>x.status==='matched'&&x.entry&&_eid(x.entry)===_eid(e0)&&confirmed[x.key]); if(prev){ const g=confirmed[prev.key].split||('SP'+Date.now()); confirmed[prev.key].split=g; confirmed[key].split=g; }
+      autoLearned=true; results.push({d,key,status:'matched',entry:e0,fee:0,auto:true}); return; } }
     const exact = oneMonth(pool.filter(e=>amtMatch(e,d.amount)).filter(free),d.date);   // マスタ有り＆金額ピタリ＝残高0＝自動（他の入金で使用済みの請求は除く）
-    if(payeeList.length && exact.length===1 && !noAutoSet.has(key)){ const _e=preferPlanMonthY(exact[0],d.amount); claimed.add(_eid(_e)); results.push({d,key,status:'matched',entry:_e,fee:0}); return; }
+    if(payeeList.length && exact.length===1 && !stop && nearDue(exact[0],d)){ const _e=preferPlanMonthY(exact[0],d.amount); claimed.add(_eid(_e)); results.push({d,key,status:'matched',entry:_e,fee:0}); return; }
     // 🅐 名義未登録でも、金額で相手が一意に決まるなら自動採用＋名義を自動学習（初回から消込・以降はマスタが育つ）
     // ※得意先マスタで名前解決(byTokui)しても、名義マスタ自体は空なので🅐を回す（回さないと従来の自動が減る）
     if((byTokui || !payeeList.length) && !noAutoSet.has(key)){
-      const exAll = oneMonth(entries.filter(e=>amtMatch(e,d.amount)).filter(free),d.date);  // 金額ピタリの予定（全部門・使用済みは除く）
-      if(exAll.length===1 && alone(exAll[0]) && !nameClash(d.name, exAll[0].請求先)){          // ＝相手は一意＋名前がはっきり違う会社ではない（改善 2026-12-15）
+      const exAll = oneMonth(entries.filter(e=>!e.繰越&&amtMatch(e,d.amount)).filter(free),d.date);  // 金額ピタリの予定（全部門・使用済みは除く）
+      if(exAll.length===1 && alone(exAll[0]) && nameRel(d.name, exAll[0].請求先)==='like' && nearDue(exAll[0],d)){          // ＝相手は一意＋名前がはっきり違う会社ではない（改善 2026-12-15）
         const e0=preferPlanMonthY(exAll[0],d.amount);
         confirmed[key]={at:(confirmed[key]&&confirmed[key].at)||Date.now(),payee:e0.請求先,type:e0.type,row:e0.row||null,code:e0.code||null,dept:e0.dept||null,工事番号:e0.工事番号||null,工事名:e0.工事名||null,amt:planAmt(e0),fee:0,auto:true};
         if(nameRel(d.name,e0.請求先)==='like') addMaster(d.name, e0.請求先); autoLearned=true;   // （改善2）金額だけで当たった時は覚えない。名前も似ている時だけ覚える
         claimed.add(_eid(e0)); results.push({d,key,status:'matched',entry:e0,fee:0,auto:true}); return;
       }
       if(exAll.length===0){
-        const nearAll = oneMonth(entries.filter(e=>tolOK(d.amount, planAmt(e)) && (planAmt(e)-d.amount)<=FEEMAX).filter(free),d.date);   // 少額の手数料/協力費差のみ
-        if(nearAll.length===1 && alone(nearAll[0]) && !nameClash(d.name, nearAll[0].請求先)){    // ＝相手は一意＋名前がはっきり違う会社ではない
+        const nearAll = oneMonth(entries.filter(e=>!e.繰越&&tolOK(d.amount, planAmt(e)) && (planAmt(e)-d.amount)<=FEEMAX).filter(free),d.date);   // 少額の手数料/協力費差のみ
+        if(nearAll.length===1 && alone(nearAll[0]) && nameRel(d.name, nearAll[0].請求先)==='like' && nearDue(nearAll[0],d)){    // ＝相手は一意＋名前がはっきり違う会社ではない
           const e1=preferPlanMonthY(nearAll[0],d.amount), fee1=Math.max(0, planAmt(e1)-d.amount);
           confirmed[key]={at:(confirmed[key]&&confirmed[key].at)||Date.now(),payee:e1.請求先,type:e1.type,row:e1.row||null,code:e1.code||null,dept:e1.dept||null,工事番号:e1.工事番号||null,工事名:e1.工事名||null,amt:planAmt(e1),fee:fee1,auto:true};
           if(nameRel(d.name,e1.請求先)==='like') addMaster(d.name, e1.請求先); autoLearned=true;
@@ -1935,9 +2075,9 @@ function runMatch(){
       }
     }
     // 名前が分かっている相手で、金額ぴったりの請求がどの会社にも無く、手数料ぶん（¥1,100まで）だけ違う請求が1件だけなら自動（前から「ほかの月」だけでしていた判定を、全部の月で同じにした）
-    if(!noAutoSet.has(key) && payeeList.length && !entries.some(e=>amtMatch(e,d.amount))){
+    if(!stop && payeeList.length && !entries.some(e=>amtMatch(e,d.amount))){
       const nearX=oneMonth(pool.filter(e=>tolOK(d.amount, planAmt(e)) && (planAmt(e)-d.amount)<=FEEMAX).filter(free),d.date);
-      if(nearX.length===1){
+      if(nearX.length===1 && nearDue(nearX[0],d)){
         const e1=preferPlanMonthY(nearX[0],d.amount), fee1=Math.max(0, planAmt(e1)-d.amount);
         confirmed[key]={at:(confirmed[key]&&confirmed[key].at)||Date.now(),payee:e1.請求先,type:e1.type,row:e1.row||null,code:e1.code||null,dept:e1.dept||null,工事番号:e1.工事番号||null,工事名:e1.工事名||null,amt:planAmt(e1),fee:fee1,auto:true,cross:true};
         autoLearned=true; claimed.add(_eid(e1)); results.push({d,key,status:'matched',entry:e1,fee:fee1,auto:true,cross:true}); return;
@@ -1946,12 +2086,14 @@ function runMatch(){
     // 要確認：候補（金額ピタリ→残0／近い→手数料差）
     let exactCands = oneMonth(entries.filter(e=>amtMatch(e,d.amount)).filter(free),d.date);
     let nearCands  = oneMonth((payeeList.length?pool:entries).filter(e=>tolOK(d.amount,planAmt(e))).filter(free),d.date);
+    if(payeeList.length && !byTokui && !stop) exactCands=exactCands.filter(e=>payeeList.some(p=>normPayee(p)===normPayee(e.請求先)) || !nameClash(d.name,e.請求先));   // 登録済みの相手に、名前の違う会社を金額だけで出さない
     let reason;
     if(!payeeList.length) reason = exactCands.length?'名義未登録（残高0の候補あり）':(nearCands.length?'名義未登録（手数料差の候補あり）':'名義未登録');
     else if(byTokui && payeeList.length>1) reason='得意先マスタで複数該当（支店/同名）→ 相手を選ぶ';
     else if(byTokui) reason='得意先マスタで'+trunc(payeeList[0],14)+'と判定・金額を確認';
     else if(exact.length>1) reason='複数候補（金額一致が複数）';
     else reason = nearCands.length?'手数料/協力費で少額差あり':'金額一致なし（按分/別月?）';
+    if(stop && !noAutoSet.has(key)) reason='名前の登録を確認（登録先と名前が違います）';
     // v0.3 複数工事への充当：同一部門・同一請求先で、複数工事の合計＝入金（or 控除で少額差）
     let multi=null;
     const mdepts=new Set(); payeeList.forEach(p=>crossDepts(p).forEach(dd=>mdepts.add(dd)));
@@ -1963,9 +2105,10 @@ function runMatch(){
     }
     if(multi) reason='複数工事に充当'+(multi.cross?'（別月含む）':'')+(multi.combos.length>1?('・合う組合せが'+multi.combos.length+'通り（選んでください）'):(multi.kind==='deduct'?'（控除あり）':'（候補確定）'));
     // ② 自動確定（リスク許容）：名前が特定できた相手で、まとめ払いの組合せが一つに決まるなら自動で消込（誤りは「戻す」で取消せる）
-    if(multi && !multiConfirm[key] && !noAutoSet.has(key)){
+    if(multi && !multiConfirm[key] && !stop){
       const poolPayees=new Set((multi.cross? entriesByEids(multi.poolEids):pool).map(e=>normPayee(e.請求先)));
-      const decisive=multi.combos.length===1;   // （改善 2026-12-15）合う組合せが1通りの時だけ自動。2通り以上は人が選ぶ
+      const decisive=multi.combos.length===1 && multi.kind==='exact';   // （改善11）差額がある時は自動にしない＝控除か、まだ入っていないのかは人が決める
+      //   // （改善 2026-12-15）合う組合せが1通りの時だけ自動。2通り以上は人が選ぶ
       if(poolPayees.size===1 && decisive){
         const comboEids=(multi.combos[0]||[]).map(_eid);
         const ded=Math.max(0, multiSumPlan(comboEids)-d.amount);
@@ -1977,13 +2120,38 @@ function runMatch(){
     if(!noAutoSet.has(key) && /マルベニ|ﾏﾙﾍﾞﾆ|丸紅/.test(d.name||'')){ results.push({d,key,status:'ignored',jisha:true}); return; }
     results.push({d,key,status:'review',payeeList,reason,exactCands,nearCands,multi});
   }));
+  // （改善11）名前の分かる相手の候補づくり：請求の残りを見て、説明のつく順に並べる（どれも自動にはしない）
+  results.forEach(r=>{ if(r.status!=='review'||!r.payeeList.length||r.exactCands.length||r.nearCands.length) return;
+    if(r.multi&&r.multi.kind==='exact') return;
+    if(multiConfirm[r.key]&&multiConfirm[r.key].done) return;
+    if(r.payeeList.length && isShared(r)) return;
+    const dep=r.d.amount, d0=_pd(normDate(r.d.date)), due=e=>{ if(e.繰越) return true; const u=dueOf(e); return !!(u&&d0&&(u-d0)/864e5<=7); };
+    const ck=r.payeeList.map(corpKey).filter(Boolean);
+    const P={}; entries.forEach(e=>{ if(!free(e)||openAmt[_eid(e)]||planAmt(e)<=0) return; const p=normPayee(e.請求先); const own=r.payeeList.some(x=>normPayee(x)===p); if(own||ck.indexOf(corpKey(e.請求先))>=0) (P[p]=P[p]||[]).push(e); });
+    const C=[], seen=new Set(); const put=(es,bonus,why)=>{ const S=es.reduce((x,e)=>x+planAmt(e),0), gap=S-dep; if(gap<0||!es.length) return; const id=es.map(_eid).sort().join('#'); if(seen.has(id)) return; seen.add(id);
+      const all=es.every(due); C.push({es,e:es[0],gap,why,score:gap/S+(all?0:0.06)-(bonus||0)}); };
+    Object.keys(P).forEach(p=>{ const L=P[p], D=L.filter(due); const S=D.reduce((x,e)=>x+planAmt(e),0);
+      if(D.length && S>=dep && S-dep<=Math.max(1100,S*0.12)) put(D,0.02,'期日が来ている請求の全部');
+      L.forEach(e=>{ const g=planAmt(e)-dep; if(g>=0 && g<=planAmt(e)*(due(e)?0.12:0.05)) put([e],0,''); });
+      const x=combosByMonth(D.length>=2?D:L,dep,r.d.date,true).list.concat(combosByMonth(D.length>=2?D:L,dep,r.d.date,false).list); x.slice(0,6).forEach(o=>put(o.items,0,'')); });
+    if(r.multi) r.multi.combos.forEach(c=>put(c,0,''));
+    C.sort((x,y)=>x.score-y.score);
+    const held=/^名前の登録/.test(r.reason);
+    if(C.length){ const top=C.slice(0,4);
+      if(top[0].es.length>1){ r.multi={kind:(top[0].gap?'deduct':'exact'),combos:top.map(c=>c.es),poolEids:[...new Set([].concat.apply([],top.map(c=>P[normPayee(c.e.請求先)]||c.es)).map(_eid))],why:top[0].why}; delete r.dedc;
+        if(multiConfirm[r.key]&&!multiConfirm[r.key].done){ const ids=new Set(r.multi.combos.map(c=>c.map(_eid).sort().join('#'))); if(!ids.has((multiConfirm[r.key].combo||[]).slice().sort().join('#'))&&!multiConfirm[r.key].dedBy) delete multiConfirm[r.key]; }
+        if(!held) r.reason='複数の請求をまとめた入金'+(top[0].why?'（'+top[0].why+'）':'')+(top.length>1?'・候補'+top.length+'通り':''); }
+      else { r.dedc=top; delete r.multi; if(!held) r.reason='請求より少ない（差額の理由を確認）'; }
+      return; }
+    const part=[].concat.apply([],Object.keys(P).map(p=>P[p])).filter(e=>planAmt(e)>dep&&due(e)).sort((a,b)=>planAmt(a)-planAmt(b)).slice(0,5);
+    if(part.length && !r.multi){ r.dedc=part.map(e=>({es:[e],e,gap:planAmt(e)-dep,part:true})); if(!held) r.reason='請求の一部だけの入金かも'; } });
   try{ let addSk=false; results.forEach(r=>{ if(r.status==='matched'&&r.entry&&confirmed[r.key]&&!confirmed[r.key].sk){ confirmed[r.key].sk=_eid(r.entry); addSk=true; } }); if(addSk) saveConfirmed(); }catch(_k){}   // （改善2）記録に番号を足す
   if(autoLearned){ try{ saveConfirmed(); saveMulti(); renderMaster(); }catch(e){} }   // 🅐/② 自動採用分（単一・まとめ払い）を保存＋名義マスタ表示を更新
   render();
 }
 
 /* ===== 描画 ===== */
-function fmtEntry(e){ return e.type==='土木'?(e.請求先+'／'+e.工事名+'（'+e.工事番号+'）'):(e.請求先+'（'+(e.dept||'弥生')+'）'); }
+function fmtEntry(e){ return e.type==='土木'?(e.請求先+'／'+e.工事名+'（'+e.工事番号+'）'+(e.繰越?'前月までの残り':'')):(e.請求先+'（'+(e.dept||'弥生')+'）'); }
 /* Excelシリアル日付(>20000)→M/D、文字列日付はそのまま。一覧の詳細表示用 */
 function _planDateDisp(v){ if(v==null||v==='')return ''; const n=Number(v); return (isFinite(n)&&n>20000)?_svDate(n):esc(normDate(v)); }
 function kindTag(k){ return '<span class="tag k">'+esc(k||'—')+'</span>'; }
@@ -1997,7 +2165,7 @@ function candChip(di,ci,e,near,dep){
   const amt=near?('予定'+yen(plan)+'／差'+yen(diff)):('予定'+yen(plan)+'／残0');
   return '<button class="chip-c '+(near?'near':'exact')+'" data-di="'+di+'" data-ci="'+ci+'" data-near="'+(near?1:0)+'">'+esc(label)+' <b>'+amt+'</b> '+crossBadge(e.請求先)+'</button>';
 }
-function dispEntry(e){ return '['+(e.dept||(e.type==='土木'?'土木':'弥生'))+'] '+e.請求先+'／'+(e.工事名||'')+' ¥'+yen(planAmt(e)); }   // 工事名は省略せず全部（何の工事か分かるように）
+function dispEntry(e){ return '['+(e.dept||(e.type==='土木'?'土木':'弥生'))+'] '+e.請求先+'／'+(e.工事名||'')+(e.繰越?'（前月までの残り）':'')+' ¥'+yen(planAmt(e)); }   // 工事名は省略せず全部（何の工事か分かるように）
 function _ckn(s){ return String(s||'').toLowerCase().replace(/[,¥\s　]/g,''); }   // 検索用の正規化（カンマ・¥・空白除去）
 function planSelectHtml(di){   // 要確認：請求先→工事の「検索できるプルダウン」（開いて文字を打つと中身が絞れる）。別月の工事も候補に出す。valueはdispEntry＝manualFixと整合
   const byP={}; allEntriesAllMonths().forEach(e=>{ (byP[e.請求先]=byP[e.請求先]||[]).push(e); });
@@ -2110,6 +2278,9 @@ function matomeCandidates(dep){   // 入金額を「複数工事の合算(残0)�
   res.sort((a,b)=> (a.kind==='exact'?0:1)-(b.kind==='exact'?0:1) || a.ded-b.ded || a.n-b.n);   // 残0優先→控除少→工事数少
   _mcandCache[dep]=res; return res;
 }
+function matomeFor(r){   // （改善10）登録済みの相手なら、その会社か、名前がはっきり違わない会社だけ
+  const L=matomeCandidates(r.d.amount); return knownPayee(r)?L.filter(c=>r.payeeList.some(p=>normPayee(p)===normPayee(c.payee))):L; }
+function knownPayee(r){ const nk=normName(r.d.name); return !!(r.payeeList&&r.payeeList.length&&(master[nk]||[]).length&&!r.payeeList.some(p=>nameHeld(nk,r.d.name,p))); }
 function candChipBtn(c,di){   // まとめ払い候補チップ（クリックでその相手のまとめ払い開始＝startMatome）
   const brk=entriesByEids(c.combo).map(e=>(e.工事名||e.請求先)).join('＋');
   const tail=(c.kind==='exact')?('＝'+yen(c.sum)):('＝'+yen(c.sum)+' −控除'+yen(c.ded));
@@ -2123,7 +2294,12 @@ function singleChipBtn(c,di){   // 単一工事候補チップ（クリックで
 function isMulti(r){ return r.status==='review' && (!!r.multi || !!(multiConfirm[r.key]&&multiConfirm[r.key].done)); }   // 確定済みmultiConfirmがあれば検出(r.multi)が無くても複数工事扱い（前月分含む消込・再取込後の復元）
 function multiOk(r){ const mc=multiConfirm[r.key]; return !!(mc&&mc.done); }
 function multiSumPlan(combo){ return entriesByEids(combo).reduce((a,e)=>a+planAmt(e),0); }
-const DED_KINDS=['手数料','相殺','安全協力費'];   // どっと原価 仕訳コード：手数料3521／相殺3561／安全協力費3541
+const DED_PICK=['手数料','安全協力費','相殺'];   // どっと原価に出せる種類だけ
+const DED_REST='まだ入っていない（残す）';
+const DED_KINDS=['手数料','相殺','安全協力費',DED_REST];
+function restOf(mc,id){ return (((mc||{}).dedBy||{})[id]||[]).filter(l=>l&&l.kind===DED_REST).reduce((a,l)=>a+(l.amt||0),0); }
+function guessKind(gap,plan){ return gap<=1100?'手数料':(gap<=plan*0.006?'安全協力費':'相殺'); }   // 最初に入れておく種類（大石さんの実績：協力費は約0.2%・相殺は2%以上）。人が直せる
+   // どっと原価 仕訳コード：手数料3521／相殺3561／安全協力費3541
 function _dedToLines(v){   // 控除の値を「[{kind,amt},...]」配列に正規化（旧: 数値／{amt,kind}／未設定 も許容）
   if(Array.isArray(v)) return v.map(l=>({kind:l.kind||'手数料',amt:Math.max(0,l.amt||0)}));
   if(v&&typeof v==='object') return [{kind:v.kind||'手数料',amt:Math.max(0,v.amt||0)}];
@@ -2756,7 +2932,11 @@ function ensureDedBy(mc){
   const allMissing = combo.length && combo.every(id=>!mc.dedBy[id]);
   if(allMissing && (mc.ded||0)>0){   // 旧・一括ded → 工事へ予定額按分して移行（種別は既定＝手数料）
     const totalPlan=multiSumPlan(combo)||1; const D=mc.ded||0; let acc=0;
-    combo.forEach((id,i)=>{ const e=entriesByEids([id])[0]; const share=(i===combo.length-1)?(D-acc):Math.round(D*(e?planAmt(e):0)/totalPlan); acc+=share; mc.dedBy[id]=[{kind:'手数料',amt:Math.max(0,share)}]; });
+    if(!mc.done){   // （改善11）新しく開いた時：差額は1つの工事にまとめて入れておく（大石さんの入れ方）。消費税ぶんとぴったりなら「残す」
+      const es=entriesByEids(combo).slice().sort((a,b)=>planAmt(b)-planAmt(a)), tax=es.find(e=>Math.abs(planAmt(e)-D*11)<=5), to=tax||es[0];
+      combo.forEach(id=>{ mc.dedBy[id]=[{kind:'手数料',amt:0}]; }); if(to&&D<planAmt(to)) mc.dedBy[_eid(to)]=[{kind:tax?DED_REST:guessKind(D,totalPlan),amt:D}];
+    } else
+    combo.forEach((id,i)=>{ const e=entriesByEids([id])[0]; const share=(i===combo.length-1)?(D-acc):Math.round(D*(e?planAmt(e):0)/totalPlan); acc+=share; mc.dedBy[id]=[{kind:(mc.done?'手数料':guessKind(D,totalPlan)),amt:Math.max(0,share)}]; });
   } else {
     combo.forEach(id=>{ if(!mc.dedBy[id]) mc.dedBy[id]=[{kind:'手数料',amt:0}]; });
   }
@@ -2792,14 +2972,7 @@ function renderDeptTabs(){
   if(nodeptAny) h+='<button data-dt="nodept" class="'+(deptTab==='nodept'?'on':'')+'">未分類 <span class="cnt">'+nodeptPending+'</span></button>';
   host.innerHTML=h;
 }
-function inDept(r){
-  if(deptTab==='all') return true;
-  if(deptTab==='share') return isShared(r);
-  if(deptTab==='nodept') return r.status!=='ignored' && !isShared(r) && resultDepts(r).length===0;  // どの部門にも属さない入金
-  if(r.status==='ignored') return false;
-  if(isShared(r)) return false;            // 一本振込は専用「一本の振込」タブへ（二重計上を防ぐ）
-  return resultDepts(r).includes(deptTab);
-}
+function inDept(r){ try{ const ds=resultDepts(r); return !ds.length||ds.some(h4InBu); }catch(e){ return true; } }   // （改善13）右上で選んだ部の入金か
 function diffCells(plan,dep){
   // 予定額セル・差額セル（強調用HTML）と flag 判定を返す
   const diff=plan-dep;
@@ -2934,8 +3107,9 @@ function multiRowHtml(r,di){
 function reviewDiff(r){
   if(isShared(r)) return 2;
   if(isMulti(r)) return 2;
+  if(r.dedc) return r.dedc.length>1?3:2;
   const b=bestCand(r);
-  const nMat=matomeCandidates(r.d.amount).slice(0,4).length;
+  const nMat=matomeFor(r).slice(0,4).length;
   const nChips=(b?1:0)+nMat;
   if(nChips===0) return 4;      // 候補ゼロ＝名義不明（最難＝下へ）
   if(nChips>1) return 3;        // 複数候補
@@ -2946,8 +3120,10 @@ function reviewDiff(r){
 function reviewGroup(r){
   if(isShared(r)||isMulti(r)) return {k:'matome', label:'🧩 まとめ払い・一本の振込', order:2};
   if(looksExcluded(r)) return {k:'excl', label:'🚫 対象外っぽい（税金・自社・保険など）', order:1};
+  if(r.dedc) return {k:(r.dedc[0].part?'noinv':'ded'), label:(r.dedc[0].part?'相手は分かる・請求の一部かも':'相手は分かる・請求より少ない'), order:(r.dedc[0].part?0.6:0.5)};
   const d=reviewDiff(r);
-  if(d<=1) return {k:'sure', label:'✅ ほぼ確定（候補1件・金額ぴったり）', order:0};
+  if(d<=1) return {k:'sure', label:'✅ ほぼ確定（候補1件）', order:0};
+  if(d===4 && knownPayee(r)) return {k:'noinv', label:'相手は分かる・合う請求が見つからない', order:3.5};
   if(d===3) return {k:'multi', label:'🔀 候補が複数（どれか選ぶ）', order:3};
   return {k:'unknown', label:'❓ 名義が不明（相手を特定できない）', order:4};
 }
@@ -3020,22 +3196,22 @@ function render(){
   const done=scoped.filter(isDone);
   const pendingAll=scoped.filter(r=>r.status==='review' && !isDone(r));
   const orphan=pendingAll.filter(isOrphan);              // 予定表にない（無関係候補）
-  _splitLast=splitCands().filter(c=>c.combos.some(x=>x.members.some(inDept))); const _splK=splitKeys(_splitLast);   // （改善5）分割入金の候補
+  try{ _splitLast=h4Splits(); }catch(e){ _splitLast=splitCands(); } const _splK=splitKeys(splitCands());   // （改善5）分割入金の候補
   const pending=pendingAll.filter(r=>!isOrphan(r) && !_splK.has(r.key));      // 未処理＝予定に当たる要処理だけ（分割入金の候補はカードでまとめて出す）
   const ign=scoped.filter(r=>r.status==='ignored');
   const held=scoped.filter(r=>r.status==='held');
-  $('cReview').textContent=pending.length?('('+pending.length+')'):'';
+  $('cReview').textContent=(pending.length+_splitLast.length)?('('+(pending.length+_splitLast.length)+')'):'';
   const _ch=$('cHeld'); if(_ch)_ch.textContent=held.length?('('+held.length+')'):'';
   $('cMatched').textContent=done.length?('('+done.length+')'):'';
   const _co=$('cOrphan'); if(_co)_co.textContent=orphan.length?('('+orphan.length+')'):'';
   $('cIgnored').textContent=ign.length?('('+ign.length+')'):'';
   // アクションバーの「要確認 N件」＝全部門の未処理を集計（見る画面から片付けへ誘導）
   const _splAll=splitCands(), _splAllK=splitKeys(_splAll);
-  const totalReview=results.filter(r=>r.status==='review' && !isDone(r) && !isOrphan(r) && !_splAllK.has(r.key)).length + _splAll.length;   // （改善5）分割入金の候補は1件として数える   // 「予定表にない」は要確認件数から除外（無関係）
+  const totalReview=pending.length+_splitLast.length;   // （改善5）分割入金の候補は1件として数える   // 「予定表にない」は要確認件数から除外（無関係）
   const _rvb=$('openReview'), _rvl=$('reviewLabel');
   if(_rvb&&_rvl){ if(totalReview){ _rvb.classList.remove('clear'); _rvl.innerHTML='⚠️ 要確認 <b>'+totalReview+'</b> 件 → 処理する'; } else { _rvb.classList.add('clear'); _rvl.textContent='✓ 要確認はありません'; } }
   // v1.0 外枠タブのバッジ（消込＝要確認件数／取込＝銀行ファイル数）。表示だけ・精度には無関係
-  const _mcs=document.getElementById('mcShokomi'); if(_mcs){ _mcs.textContent=totalReview?('要確認 '+totalReview):''; }
+  const _mcs=document.getElementById('mcShokomi'); if(_mcs){ _mcs.textContent=totalReview?('残り '+totalReview):''; }
   try{ updateMeigi(); }catch(e){}   // 名義タブのバッジ＆カードを更新
   const _mct=document.getElementById('mcTorikomi'); if(_mct){ const _bf=(typeof bankFiles!=='undefined'&&bankFiles)?bankFiles.length:0; const _pf=(typeof planSnaps!=='undefined'&&planSnaps)?planSnaps.length:0; _mct.textContent=(!_bf&&!_pf)?'':(!_bf?'銀行がまだ':(!_pf?'予定表がまだ':'')); }   // （改善）足りない時だけ出す
   const depLabel = deptTab==='all'?'全部':deptTab==='share'?'一本の振込':deptTab==='nodept'?'未分類':deptTab;
@@ -3047,7 +3223,7 @@ function render(){
   // 要確認は「簡単な分（候補ピタリ）を上・名義不明を下」に並べ替え（表示だけ・照合は無改変）
   const list = (resTab==='review') ? base.slice().sort((a,b)=> (reviewGroup(a).order-reviewGroup(b).order) || (reviewDiff(a)-reviewDiff(b)) || (b.d.amount-a.d.amount)) : base;
   if(resTab==='held'){   // 保留タブ＝この工事の一部として置いてある入金（確定/戻す）
-    if(!held.length){ body.innerHTML='<div class="empty">保留はありません（要確認で工事を選び「🕒 保留」で置けます）</div>'; updateOutputs(); renderLink(); renderCollect(); return; }
+    if(!held.length){ body.innerHTML='<div class="empty">保留はありません</div>'; if(window.__wlOn) wlDraw([]); updateOutputs(); renderLink(); renderCollect(); return; }
     let hh='<div class="orphanbar">🕒 「この工事の一部」として保留中の入金。月またぎ等で今は確定しないもの。残りが来たら<b>確定</b>、違えば<b>戻す</b>。</div>';
     hh+='<div class="twrap"><table><thead><tr><th style="width:120px">状態</th><th style="width:160px">入金（誰から）</th><th class="num" style="width:112px">入金額</th><th>充当先（保留中の工事）</th><th class="num" style="width:110px">予定額</th><th style="width:150px">操作</th></tr></thead><tbody>';
     held.forEach(r=>{ const di=results.indexOf(r); const h=r.hold||holdSet.get(r.key)||{}; const diff=(h.plan||0)-r.d.amount;
@@ -3059,7 +3235,7 @@ function render(){
         +'<td class="act"><button class="btn primary mini" data-holdgo="'+di+'" title="この工事に消込（差は一部入金として残る）">確定</button> <button class="btn sub mini" data-holdback="'+di+'">戻す</button></td></tr>';
     });
     hh+='</tbody></table></div>';
-    body.innerHTML=hh; updateOutputs(); renderLink(); renderCollect(); return;
+    body.innerHTML=hh; if(window.__wlOn) wlDraw(held); updateOutputs(); renderLink(); renderCollect(); return;
   }
   if(!list.length){
     let msg;
@@ -3067,7 +3243,7 @@ function render(){
     else if(resTab==='review') msg=(pending.length? '該当なし（部門タブを変えてください）' : (_splitLast.length?'ほかの要確認はありません':'未処理はありません。確定分は「消込済み」タブで確認できます'));
     else if(resTab==='orphan') msg='「予定表にない」入金はありません';
     else msg='該当なし（部門タブ／絞り込みを変えてください）';
-    body.innerHTML=(resTab==='review'?splitHtml(_splitLast):'')+'<div class="empty">'+msg+'</div>'; updateOutputs(); renderLink(); renderCollect(); return;
+    body.innerHTML=(resTab==='review'?splitHtml(_splitLast):'')+'<div class="empty">'+msg+'</div>'; if(window.__wlOn) wlDraw([]); updateOutputs(); renderLink(); renderCollect(); return;
   }
   const orphanBar = resTab==='orphan' ? '<div class="orphanbar">🟠 どの予定表（土木/営業/環境）にも当たらない入金です。無関係（税金・相殺・別件）ならまとめて対象外に。<button class="btn sub mini" id="igAll">まとめて対象外へ</button><span class="muted" style="margin-left:8px">※「対象外」タブから戻せます</span></div>' : '';
   // v1.2 要確認バー：件数＋同種一括（対象外っぽい）＋🎯1件ずつモード（表示・操作だけ）
@@ -3119,10 +3295,16 @@ function render(){
       // 候補を集約：単一工事(bestCand)＋まとめ払い(合算/合算−控除)を自動提示
       const chips=[];
       if(b) chips.push({kind:'single', payee:b.e.請求先, e:b.e, near:b.near});
-      matomeCandidates(r.d.amount).slice(0,4).forEach(m=>chips.push(m));
-      if(chips.length===0){
+      matomeFor(r).slice(0,4).forEach(m=>chips.push(m));
+      if(r.dedc){
+        const pt=!!r.dedc[0].part, opt=b0=>'<option value="">'+b0+'</option>'+DED_PICK.map(k=>'<option>'+k+'</option>').join('');
+        cell+='<div class="predA">→ <span class="who2">'+esc(r.dedc[0].e.請求先)+'</span> の入金のようです <span class="mut">'+(pt?'（請求の一部だけ）':'（請求より少ない）')+'</span></div>';
+        if(!pt) cell+='<div class="dedrow"><label>引かれた理由 <select data-dedkind="'+di+'">'+opt('あとで決める（差額を残す）')+'</select></label> <details class="ded2"><summary>＋ 理由が2つある</summary><label><select data-dedkind2="'+di+'">'+opt('2つ目の理由')+'</select> ¥<input data-dedamt2="'+di+'" inputmode="numeric" placeholder="2つ目の金額"></label></details></div>';
+        cell+=r.dedc.map((c,ci)=>'<div class="dedc"><div><b>'+c.es.map(e=>esc((e.工事名||e.請求先)+(e.繰越?'（前月までの残り）':''))).join(' ＋ ')+'</b><span>請求 ¥'+yen(c.gap+r.d.amount)+' − 入金 ¥'+yen(r.d.amount)+' ＝ <em>'+(pt?'残り':'差')+' ¥'+yen(c.gap)+'</em>'+(c.es.length===1&&!c.e.繰越&&dueOf(c.e)?'　予定日 '+_md(dueOf(c.e)):'')+'</span></div><button class="btn mini" data-ded="'+ci+'" data-di="'+di+'">'+(pt?'この請求の一部として消込':(c.es.length>1?'この組み合わせで内訳を見る':'この請求に消込'))+'</button></div>').join('')
+          +'<div class="acts"><button class="btn sub mini" data-single="'+di+'">'+(sOpen?'閉じる':'ちがう・手で選ぶ')+'</button></div>';
+      } else if(chips.length===0){
         // 候補ゼロ：工事を直接プルダウンで選べる（1つの工事）＋ まとめ払い（請求先）
-        cell+='<div class="q1">この入金は誰の・何の入金？（候補なし）</div>';
+        cell+='<div class="q1">'+(knownPayee(r)?('<b>'+esc(r.payeeList[0])+'</b>'+(r.payeeList.length>1?' ほか':'')+' の入金です。合う請求が、入れた予定表にありません'):'この入金は誰の・何の入金？（候補なし）')+'</div>';
         { const near=tokuiNear(r.d.name); if(near.length){ cell+='<div class="nearhint">💡 名前が近い相手：'+near.map(k=>'<button class="btn sub mini" data-learn="'+esc(k)+'" data-ldi="'+di+'" title="この名義＝この請求先、と覚えます（登録後に自動照合をやり直します）">'+esc(k)+' に紐付け</button>').join(' ')+'<div class="muted" style="margin-top:3px;font-size:11px">得意先リストのフリガナが近い候補です。正しければ押すと名義を登録し、翌月から自動になります。</div></div>'; } }
         cell+='<div class="pickblock">'
           +'<div class="picklabel">① 1つの工事に消込（工事を選ぶ）</div>'
@@ -3191,6 +3373,7 @@ function render(){
   h+='</tbody></table></div>';
   body.innerHTML=h;
   // v1.2 🎯1件ずつモード：要確認を上から1件だけ目立たせ、他を薄く畳む（表示だけ・照合は無改変）
+  if(window.__wlOn) wlDraw(list);
   focusFirstRow=null;
   if(resTab==='review' && focusMode){
     body.classList.add('focusmode');
@@ -3384,6 +3567,13 @@ $('resBody').addEventListener('click',e=>{
     const bal=sharedBreakdown(r).reduce((a,x)=>a+(sc.alloc[x.dept]||0),0);
     if(!sc.ok[dp] && bal!==r.d.amount){ alert('充当合計が入金額と一致していません。控除を入れて「残0」にしてから確認してください。'); return; }   // 控除で残0にしてから確認
     sc.ok[dp]=!sc.ok[dp]; openDetails.add(r.key); saveSplit(); scheduleSync(); render(); return; }
+  const dd=e.target.closest('[data-ded]');
+  if(dd){ const di=dd.dataset.di, r=results[+di], c=r&&r.dedc&&r.dedc[+dd.dataset.ded]; if(!c) return;
+    if(c.es.length>1){ startMatome(r,c.e.請求先,c.es.map(_eid)); return; }
+    const q=n=>document.querySelector('['+n+'="'+di+'"]'), k1=(q('data-dedkind')||{}).value||'', k2=(q('data-dedkind2')||{}).value||'', a2=toInt((q('data-dedamt2')||{}).value||'')||0; let kj=[];
+    if(k2||a2){ if(!k1||!k2||a2<=0||a2>=c.gap){ alert('理由が2つあるときは、両方の理由と、2つ目の金額（差額 ¥'+yen(c.gap)+' より小さい額）を入れてください。'); return; } kj=[{kind:k1,amt:c.gap-a2},{kind:k2,amt:a2}]; }
+    else if(k1) kj=[{kind:k1,amt:c.gap}];
+    confirmMatch(r,c.e,false); const cf=confirmed[r.key]; if(cf){ cf.amt=planAmt(c.e); if(kj.length) cf.koujo=kj; if(c.part) cf.part=true; saveConfirmed(); runMatch(); } scheduleSync(); return; }
   const best=e.target.closest('[data-best]');
   if(best){ const r=results[+best.dataset.di]; const b=bestCand(r); if(b) confirmMatch(r,b.e,b.near); return; }
   const pk=e.target.closest('[data-pickeid]');
@@ -3456,7 +3646,7 @@ $('resBody').addEventListener('click',e=>{
 
 /* ===== 消込したら「どこへ行ったか」を数秒出す＋その場で取り消せる（表示と取消導線だけ・照合は無改変） ===== */
 function undoMatchByKey(k){
-  const r=results.find(x=>x.key===k); if(!r) return;
+  const r=results.find(x=>x.key===k); if(!r||wlLocked(r)) return;
   noAutoSet.add(r.key); saveNoAuto(); delete confirmed[r.key];
   const nk=normName(r.d.name);
   if(master[nk]&&r.entry){ master[nk]=master[nk].filter(p=>normPayee(p)!==normPayee(r.entry.請求先)); if(!master[nk].length)delete master[nk]; }
@@ -3486,9 +3676,9 @@ function _atLine(r){ const c=confirmed[r.key]; if(!c||!c.at) return '';
 function confirmMatch(r,entry,near){
   const d=r.d; const fee=Math.max(0, planAmt(entry)-d.amount);
   let _cross=false; try{ _cross = !allEntries().some(function(e){ return _eid(e)===_eid(entry); }); }catch(_e){}   // 選択中の月に無い予定（別月の候補）を確定した場合＝findEntryが選択月しか見ないので全月で解決できるようcross記録に（名義タブ/要確認で別月候補を確定しても消込が外れない）
-  confirmed[depKey(d)]={at:Date.now(),payee:entry.請求先,type:entry.type,row:entry.row||null,code:entry.code||null,dept:entry.dept||null,工事番号:entry.工事番号||null,工事名:entry.工事名||null,fee:near?fee:0,cross:_cross||undefined};
+  confirmed[depKey(d)]={at:Date.now(),payee:entry.請求先,type:entry.type,row:entry.row||null,code:entry.code||null,dept:entry.dept||null,工事番号:entry.工事番号||null,工事名:entry.工事名||null,fee:near?fee:0,cross:_cross||undefined,sk:(findEntryAll(_eid(entry))?_eid(entry):undefined)};
   const _newName=!(master[normName(d.name)]||[]).length;
-  addMaster(d.name,entry.請求先); saveConfirmed(); renderMaster(); pushMaster(); runMatch();
+  setNameCk(normName(d.name),entry.請求先,'ok'); addMaster(d.name,entry.請求先); saveConfirmed(); renderMaster(); pushMaster(); runMatch();
   try{ const _k=depKey(d), _w=(entry.請求先||'')+(entry.工事名?('／'+entry.工事名):'');
     const _nm=_newName?('　<span style="opacity:.85">名義「'+esc(d.name)+'」＝'+esc(entry.請求先)+' を覚えました。次から自動</span>'):'';
     toastUndo('✓ <b>'+esc(_w)+'</b> に消し込みました'+_nm, _k);
@@ -3543,9 +3733,10 @@ $('resBody').addEventListener('change',e=>{ const s=e.target.closest('.selp[data
 $('runMatch').addEventListener('click',runMatch);
 /* 引き出し（消込・名義マスタ）の開閉。見る画面（突合）は常時表示 */
 function openDrawer(k){
+  if(k!=='master'){ window._showPane('shokomi'); wlShow('work'); render(); return; }   // （改善13）要確認は引き出しでなく、消込の画面にそのまま出す
   document.getElementById('scrim').classList.add('open');
-  document.getElementById(k==='master'?'drawerMaster':'drawerReview').classList.add('open');
-  if(k==='master'){ renderLink(); renderExNames(); } else render();
+  document.getElementById('drawerMaster').classList.add('open');
+  renderLink(); renderExNames();
 }
 function closeDrawer(){
   document.getElementById('scrim').classList.remove('open');
@@ -3657,11 +3848,11 @@ function ymOf(d){ const s=normDate(d); const m=s.match(/^(\d{4})\/(\d{2})/); ret
 function _legacyEid(e){ return (e.type==='土木'?'D':'Y')+'|'+(e.dept||'')+'|'+(e.snapId||'')+'|'+(e.row!=null?e.row:(e.請求先+'|'+(e.工事番号||e.code||''))); }
 function _snapPk(sid){ const s=(typeof planSnaps!=='undefined'?planSnaps:[]).find(x=>x.sid===sid); return (s&&s.periodKey)||'-'; }
 function _skBase(e,pk){ return e.type==='土木'
-  ? ['D',(e.工事番号||e.工事名||''),normPayee(e.請求先),planAmt(e),pk].join('|')
+  ? ['D',(e.工事番号||e.工事名||''),normPayee(e.請求先),planAmt(e),pk].join('|')+(e.繰越?'|繰越':'')
   : ['Y',(e.dept||''),(String(e.code||'').trim()||normPayee(e.請求先)),planAmt(e),pk].join('|'); }
 function _ensureSk(){   // まだ番号の無い請求に番号を付ける（同じ表の中で全く同じ請求が2行あれば #1, #2…）
   (typeof planSnaps!=='undefined'?planSnaps:[]).forEach(s=>{ const pk=s.periodKey||'-'; const seen={};
-    (s.entries||[]).concat(s.pickKoji||[]).forEach(e=>{ const b=_skBase(e,pk); const n=seen[b]||0; seen[b]=n+1; if(!e._sk) e._sk=b+(n?('#'+n):''); }); });
+    (s.entries||[]).concat(s.pickKoji||[],s.carry||[]).forEach(e=>{ const b=_skBase(e,pk); const n=seen[b]||0; seen[b]=n+1; if(!e._sk) e._sk=b+(n?('#'+n):''); }); });
 }
 function _eid(e){ if(!e) return ''; if(e._sk) return e._sk; _ensureSk(); return e._sk || _skBase(e,_snapPk(e.snapId)); }
 function collectPaid(){
@@ -3669,7 +3860,7 @@ function collectPaid(){
   const add=(id,amt,dt)=>{ paid[id]=(paid[id]||0)+amt; if(dt && (!lastd[id]||String(dt)>String(lastd[id]))) lastd[id]=dt; };
   (results||[]).forEach(r=>{
     if(r.status==='matched' && r.entry){ add(_eid(r.entry), (r.d.amount||0)+Math.min(r.fee||0,1100)+_koujoSum(r.koujo), r.d.date); }   // 手数料として自動で埋めるのは¥1,100まで（それ超の差は"一致"で隠さず内訳を確認へ）。控除（安全協力費等）は別途全額算入＝残0（回収済）
-    else if(isMulti(r) && multiOk(r)){ const mc=multiConfirm[r.key]; entriesByEids(mc.combo).forEach(e=>add(_eid(e), planAmt(e), r.d.date)); }  // 複数工事：各工事は予定額どおり回収済み（控除込み）
+    else if(isMulti(r) && multiOk(r)){ const mc=multiConfirm[r.key]; entriesByEids(mc.combo).forEach(e=>add(_eid(e), planAmt(e)-restOf(mc,_eid(e)), r.d.date)); }  // 複数工事：各工事は予定額どおり回収済み（控除込み）
     else if(isShared(r)){
       const sc=splitConfirm[r.key]||{ok:{}}; const payees=payeesOf(r);
       resultDepts(r).forEach(dp=>{ if(sc.ok && sc.ok[dp]){
@@ -3754,7 +3945,7 @@ function reconGroups(){
     if(plans && plans.length){
       const dep=r.d.amount, planTot=plans.reduce((a,e)=>a+planAmt(e),0), paidTot=plans.reduce((a,e)=>a+(paid[_eid(e)]||0),0);
       let st;
-      if(plans.length>1) st='multi';
+      if(plans.length>1) st=(planTot-paidTot>0)?'part':'multi';
       else { const pd=paid[_eid(plans[0])]||0; const zan=planTot-pd; const hasK=!!(r.koujo && _koujoSum(r.koujo)>0);   // pd＝入金＋手数料＋控除。控除で埋めた分も回収として算入
         st = zan>0 ? 'part' : (zan<0 ? 'over' : ((!hasK && dep<planTot && (planTot-dep)<=1100) ? 'fee' : 'ok'));
       }  // 残0なら回収済（控除で埋めた=okで控除メモ表示／手数料の小差¥1,100以内のみ"手数料差"）。残ありは"一部入金"（月またぎ・途中取込の差を嘘の手数料差にしない）。過入金はzan<0
@@ -3825,9 +4016,11 @@ function openWhy(el){
   p.style.left=left+'px'; p.style.top=top+'px';
 }
 /* ===== 予定表そのままビュー（元のExcelと同じ並びに回収状況を重ねる・別タブで開く） ===== */
-function _svPill(plan,pd,settled){
+function _svYet(e){ return isYetEntry(e); }
+function _svPill(plan,pd,settled,yet){
   if(settled && pd<=0) return '<span class="sv-pill sv-ok">✅ 回収済（どっと原価）</span>';   // 回収残高0＝〆前に伝票済み。予定表ビューにも載せるが「未入金」でなく「回収済」で表示
-  if(pd<=0) return '<span class="sv-pill sv-none">🔴 未入金</span>';
+  if(pd<=0 && yet) return '<span class="sv-pill sv-yet">入金予定日前</span>';
+  if(pd<=0) return '<span class="sv-pill sv-none">未入金</span>';
   if(pd>=plan) return '<span class="sv-pill sv-ok">✅ 回収済</span>';
   return '<span class="sv-pill sv-part">🟡 一部 残¥'+yen(plan-pd)+'</span>';
 }
@@ -3840,7 +4033,7 @@ function _svFmt(v,isDate){
 }
 function _svSnap(s,paid,lastd){
   const byRow={}; (s.entries||[]).forEach(e=>{ if(e.row!=null) byRow[e.row]=e; });
-  const stOf=e=>{ const id=_eid(e); return {plan:planAmt(e), pd:paid[id]||0, dt:lastd[id]||'', settled:!!e.settled}; };
+  const stOf=e=>{ const id=_eid(e); return {plan:planAmt(e), pd:paid[id]||0, dt:lastd[id]||'', settled:!!e.settled, yet:_svYet(e)}; };
   const head='<div class="sv-head"><b>'+esc(s.name)+'</b>'+(s.periodLabel?'<span>'+esc(s.periodLabel)+'</span>':'')+'<span>突合対象として取込 <b>'+(s.entries||[]).length+'行</b>（グレー行＝0円などで対象外）</span></div>';
   const ovh='<th class="sv-ov">回収状況</th><th class="sv-ov num">入金額（ツール）</th><th class="sv-ov">入金日</th>';
   if(!s.grid){   // 旧取込（元Excel未保存）→ 取込済みの行だけの簡易表示
@@ -3848,7 +4041,7 @@ function _svSnap(s,paid,lastd){
       +(s.dept==='土木'?'<th>工事番号</th><th>工事名</th><th>請求先</th><th class="num">回収予定額</th>':'<th>請求先コード</th><th>請求先名</th><th class="num">当月予定</th>')+ovh+'</tr>';
     (s.entries||[]).slice().sort((a,b)=>(a.row||0)-(b.row||0)).forEach(e=>{ const x=stOf(e);
       h+='<tr>'+(e.type==='土木'?'<td>'+esc(e.工事番号||'')+'</td><td>'+esc(e.工事名||'')+'</td><td>'+esc(e.請求先)+'</td>':'<td>'+esc(e.code||'')+'</td><td>'+esc(e.請求先)+'</td>')
-        +'<td class="num">'+yen(x.plan)+'</td><td class="sv-ov">'+_svPill(x.plan,x.pd,x.settled)+'</td><td class="sv-ov num">'+(x.pd>0?'¥'+yen(x.pd):'')+'</td><td class="sv-ov">'+esc(x.dt)+'</td></tr>'; });
+        +'<td class="num">'+yen(x.plan)+'</td><td class="sv-ov">'+_svPill(x.plan,x.pd,x.settled,x.yet)+'</td><td class="sv-ov num">'+(x.pd>0?'¥'+yen(x.pd):'')+'</td><td class="sv-ov">'+esc(x.dt)+'</td></tr>'; });
     return h+'</table></div><div class="sv-note">ℹ️ この予定表は元Excelの内容を保存する前に取り込まれたため、取込済みの行だけの表示です。もう一度取り込み直すと、Excelそのままの並び（全列・0円行つき）で表示されます。</div>';
   }
   const grid=s.grid; const rows=Object.keys(grid).map(Number).sort((a,b)=>a-b);
@@ -3860,7 +4053,7 @@ function _svSnap(s,paid,lastd){
   const _colSet=new Set([...Object.keys(hprev),...Object.keys(hrow)]);
   for(const _r of rows){ const _row=grid[_r]; if(_row) Object.keys(_row).forEach(c=>{ if(String(_row[c]==null?'':_row[c]).trim()!=='') _colSet.add(c); }); }
   let cols=[..._colSet].sort((a,b)=>a.length-b.length||(a<b?-1:1));
-  const htext={}; cols.forEach(c=>{ htext[c]=((hprev[c]!=null?hprev[c]+' ':'')+(hrow[c]!=null?hrow[c]:'')).trim() || c; });
+  const htext={}; cols.forEach(c=>{ htext[c]=((hprev[c]!=null?hprev[c]+' ':'')+(hrow[c]!=null?hrow[c]:'')).trim().replace(/([一-龠])[ァ-ヶー]+(?=\s|$)/g,'$1') || (c==='E'?'':c); });
   if(s.dept==='土木'){ htext['B']='工事番号／締日'; htext['C']='工事名／請求先'; htext['F']='回収予定日'; }   // 見出しを読みやすく上書き
   const isDateCol={}; cols.forEach(c=>{ isDateCol[c]=/日/.test(htext[c])&&!/日付以外/.test(htext[c]); });
   let h=head+'<div class="svwrap"><table class="sv"><tr>'
@@ -3882,11 +4075,11 @@ function _svSnap(s,paid,lastd){
   // 1行ぶんのHTML（工事行＝青帯／請求先行＝右に回収状況）。描画は共通化し、土木は締日ごとに区切る
   const _rowTr=r=>{ const row=grid[r]; const koji=(s.dept==='土木')&&isKojiRow(row.B); const e=byRow[r];
     let cls=koji?'sv-koji':(e?'':'sv-skip');
-    if(!koji && e){ const x=stOf(e); cls=((x.settled&&x.pd<=0)||(x.plan>0&&x.pd>=x.plan))?'sv-row-ok':(x.pd<=0?'sv-row-none':'sv-row-part'); }   // 回収状況で行に色：済=緑／未入金=赤／一部=黄
+    if(!koji && e){ const x=stOf(e); cls=((x.settled&&x.pd<=0)||(x.plan>0&&x.pd>=x.plan))?'sv-row-ok':(x.pd<=0?(x.yet?'sv-row-yet':'sv-row-none'):'sv-row-part'); }   // 回収状況で行に色：済=緑／未入金=赤／一部=黄
     let t='<tr'+(cls?' class="'+cls+'"':'')+'>'
       +cols.map(c=>{ const v=row[c]; return '<td'+(typeof v==='number'?' class="num"':'')+'>'+esc(_svFmt(v,isDateCol[c]))+'</td>'; }).join('');
     if(koji) t+='<td class="sv-ov" colspan="4"></td>';
-    else if(e){ const x=stOf(e); t+='<td class="sv-ov num">'+(x.plan>0?'¥'+yen(x.plan):'')+'</td><td class="sv-ov">'+_svPill(x.plan,x.pd,x.settled)+'</td><td class="sv-ov num">'+(x.pd>0?'¥'+yen(x.pd):'')+'</td><td class="sv-ov">'+esc(x.dt)+'</td>'; }
+    else if(e){ const x=stOf(e); t+='<td class="sv-ov num">'+(x.plan>0?'¥'+yen(x.plan):'')+'</td><td class="sv-ov">'+_svPill(x.plan,x.pd,x.settled,x.yet)+'</td><td class="sv-ov num">'+(x.pd>0?'¥'+yen(x.pd):'')+'</td><td class="sv-ov">'+esc(x.dt)+'</td>'; }
     else t+='<td class="sv-ov num"></td><td class="sv-ov"><span class="sv-pill sv-na">— 対象外</span></td><td class="sv-ov"></td><td class="sv-ov"></td>';
     return t+'</tr>'; };
   const _dataRows=rows.filter(r=> r>hr && grid[r] && Object.keys(grid[r]).length && !_svNoise(grid[r],s.dept));   // 印刷ゴミ除外後の実データ行（工事情報は全部残る）
@@ -3905,8 +4098,8 @@ function _svSnap(s,paid,lastd){
       let bplan=0,bpaid=0,bn=0,bok=0;
       us.forEach(u=>{ if(u.s!=null){ const e=byRow[u.s]; if(e){ const x=stOf(e); const done=((x.settled&&x.pd<=0)||(x.plan>0&&x.pd>=x.plan)); if(x.plan>0||x.settled){ bn++; bplan+=x.plan; bpaid+=done?x.plan:Math.min(x.pd,x.plan); if(done)bok++; } } } });
       const bpct=bplan>0?Math.min(100,Math.round(bpaid/bplan*100)):(bn&&bok===bn?100:0); const bfull=(bn>0&&bok===bn);
-      h+='<tr><td colspan="'+(cols.length+4)+'" style="background:#eaf0fb;color:#1f2733;font-size:13px;padding:7px 10px;border-top:2px solid #d3e0f6">'
-        +'<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-weight:800">'+esc(tag)+(rng?'　<span style="color:#2b6b3f;font-weight:700;font-size:12.5px">'+esc(rng)+'</span>':'')+'　<span style="color:#5b6b85;font-weight:600;font-size:12px">工事 '+nk+'件</span></span>'
+      h+='<tr class="sv-band"><td colspan="'+(cols.length+4)+'" style="background:#eaf0fb;color:#1f2733;font-size:13px;padding:7px 10px;border-top:2px solid #d3e0f6">'
+        +'<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;left:10px;width:min(900px,70vw)"><span style="font-weight:800">'+esc(tag)+(rng?'　<span style="color:#2b6b3f;font-weight:700;font-size:12.5px">'+esc(rng)+'</span>':'')+'　<span style="color:#5b6b85;font-weight:600;font-size:12px">工事 '+nk+'件</span></span>'
         +(bn>0?'<span style="flex:1;min-width:150px;display:flex;align-items:center;gap:8px"><span style="flex:1;height:12px;border-radius:999px;background:#dde6f3;overflow:hidden;border:1px solid #cdd8ea"><span style="display:block;height:100%;width:'+bpct+'%;border-radius:999px;background:linear-gradient(90deg,#34b56b,#1f8a4c)"></span></span>'
           +'<b style="color:'+(bfull?'#15703c':'#2b6b3f')+';font-size:14px;font-variant-numeric:tabular-nums">'+bpct+'%</b>'
           +'<span style="color:#5b6b85;font-weight:700;font-size:12px;white-space:nowrap">回収 '+bok+'/'+bn+'件</span>'
@@ -3924,7 +4117,7 @@ function _svSnap(s,paid,lastd){
     extra.forEach(e=>{ const x=stOf(e);
       const lab=(e.type==='土木')?((e.工事番号?e.工事番号+'　':'')+(e.工事名?e.工事名+'　':'')+e.請求先):((e.code?e.code+'　':'')+e.請求先);
       h+='<tr><td colspan="'+(cols.length-1)+'">'+esc(lab)+'</td><td class="num">'+yen(x.plan)+'</td>'
-        +'<td class="sv-ov num">'+(x.plan>0?'¥'+yen(x.plan):'')+'</td><td class="sv-ov">'+_svPill(x.plan,x.pd,x.settled)+'</td><td class="sv-ov num">'+(x.pd>0?'¥'+yen(x.pd):'')+'</td><td class="sv-ov">'+esc(x.dt)+'</td></tr>'; });
+        +'<td class="sv-ov num">'+(x.plan>0?'¥'+yen(x.plan):'')+'</td><td class="sv-ov">'+_svPill(x.plan,x.pd,x.settled,x.yet)+'</td><td class="sv-ov num">'+(x.pd>0?'¥'+yen(x.pd):'')+'</td><td class="sv-ov">'+esc(x.dt)+'</td></tr>'; });
   }
   return h+'</table></div>';
 }
@@ -3934,7 +4127,7 @@ function openSheetView(){
   const cp=collectPaid();
   const items=snapsAll.map(s=>{
     let plan=0,pd=0,nOk=0;
-    (s.entries||[]).forEach(e=>{ const p=planAmt(e), x=cp.paid[_eid(e)]||0; plan+=p; pd+=Math.min(x,p); if(x>0&&x>=p)nOk++; });
+    (s.entries||[]).forEach(e=>{ const p=planAmt(e), x=cp.paid[_eid(e)]||0; plan+=p; const done=(e.settled&&x<=0)||(x>0&&x>=p); pd+=done?p:Math.min(x,p); if(done)nOk++; });
     return {dept:s.dept, pk:s.periodKey||('I'+(s.importedAt||'')), pl:s.periodLabel||((s.importedAt||'')+' 取込'),
       sort:s.periodKey||'', html:_svSnap(s,cp.paid,cp.lastd), plan:plan, pd:pd, nOk:nOk, n:(s.entries||[]).length};
   });
@@ -3950,7 +4143,7 @@ function openSheetView(){
     +'.chip b{color:#1f2733}.chip.ok b{color:#16a34a}'
     +'.sv-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 6px;font-size:12px;color:#6b7684}.sv-head b{color:#1f2733}'
     +'.svwrap{border:1px solid #e3e6ea;border-radius:10px;overflow:auto;max-height:calc(100vh - 170px);background:#fff}'
-    +'table.sv{border-collapse:collapse;white-space:nowrap;width:max-content;min-width:100%}'
+    +'table.sv{border-collapse:separate;border-spacing:0;white-space:nowrap;width:max-content;min-width:100%}'
     +'table.sv th,table.sv td{border-bottom:1px solid #eef0f3;padding:4px 9px;font-size:12.5px}'
     +'table.sv th{position:sticky;top:0;background:#f2f4f7;color:#444;font-weight:700;z-index:2;border-bottom:1px solid #e3e6ea}'
     +'table.sv td.num,table.sv th.num{text-align:right;font-variant-numeric:tabular-nums}'
@@ -3962,6 +4155,8 @@ function openSheetView(){
     +'table.sv td.sv-ov{background:#f4faf5;border-left:2px solid #d5e8d8}'
     +'table.sv th.sv-ov{background:#e9f5ec;color:#2b6b3f;border-left:2px solid #cfe5d4}'
     +'table.sv tr.sv-skip td.sv-ov{background:#f7f8f9;border-left:2px solid #e7eaee;color:#c2c8d0}'
+    +'table.sv .sv-ov{position:sticky;z-index:1}table.sv th.sv-ov{z-index:3}table.sv .sv-ov:nth-last-child(1){right:0;width:96px;min-width:96px}table.sv .sv-ov:nth-last-child(2){right:96px;width:124px;min-width:124px}table.sv .sv-ov:nth-last-child(3){right:220px;width:176px;min-width:176px}table.sv .sv-ov:nth-last-child(4){right:396px;width:116px;min-width:116px}table.sv td.sv-ov[colspan]{right:0}'
+    +'table.sv tr.sv-row-yet td{background:#fff}.sv-yet{background:#eef1f5;color:#5b6b85}'
     +'.sv-pill{display:inline-block;border-radius:20px;padding:1px 10px;font-size:11px;font-weight:800}'
     +'.sv-ok{background:#e5f6ea;color:#16a34a}.sv-part{background:#fdf1e2;color:#d97706}'
     +'.sv-none{background:#fdeaea;color:#dc2626}.sv-na{background:#f0f1f3;color:#9aa2ad}'
@@ -4210,7 +4405,7 @@ function renderCollect(){
   const bar=$('collectBar');
   renderPlanSelector();
   // 表示は選んだ部門のみ（突合は全部門で実施済み＝一本振込を検出）。selDeptに関わる行だけ出す（一本振込は関与部門に表示）
-  const selIds=new Set(allEntries().map(_eid));   // 表示は「選んだ部門＋選んだ対象月」の予定に関わる行だけ（別月の予定に消し込んだ行は、その月の表示に出る）
+  const selIds=new Set(allEntries().map(_eid)); { const _sd=new Set(pickSnaps('土木').map(s=>s.sid)); carryAll().forEach(e=>{ if(_sd.has(e.snapId)) selIds.add(_eid(e)); }); }   // 表示は「選んだ部門＋選んだ対象月」の予定に関わる行だけ（別月の予定に消し込んだ行は、その月の表示に出る）
   const inSel=g=> g.plans && g.plans.some(e=>deptOf(e)===selDept && selIds.has(_eid(e)));
   const es=allEntries().filter(e=>deptOf(e)===selDept);
   if(!allEntries().length && !(results||[]).some(r=>r.status==='review')){ $('collectSum').innerHTML=''; if(bar)bar.style.width='0'; ['all','土木','営業','環境'].forEach(d=>{const el=$('ck-'+d);if(el)el.textContent='';}); host.innerHTML='<div class="empty">予定表を取り込むと、ここに入金状況が出ます</div>'; return; }
@@ -4387,6 +4582,7 @@ document.getElementById('collectStatus').addEventListener('click',e=>{ const b=e
 document.getElementById('collectBody').addEventListener('click',e=>{
   const b=e.target.closest('[data-goshare]'); if(!b)return;
   const ri=+b.dataset.goshare; const r=results[ri]; if(!r)return;
+  wlKey=r.key; if(!inDept(r)){ const _b=Object.keys(H4_DEPTS).find(b=>resultDepts(r).some(d=>H4_DEPTS[b].indexOf(d)>=0)); if(_b){ h4Bu=_b; try{ localStorage.setItem('nyukin_home_bu',_b); }catch(_){} h4ApplyScope(false); } } $('resBody').classList.add('wlopen');
   deptTab='share'; resTab='review';
   document.querySelectorAll('#resTabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==='review'));
   openDetails.clear(); openDetails.add(r.key);   // 前回開いた内訳を引き継がない＝クリックしたものだけ開く
@@ -4400,7 +4596,7 @@ document.getElementById('collectBody').addEventListener('click',e=>{
 });
 /* ホームの突合一覧から、消込済みをその場で取り消して要確認へ戻す（単一/まとめ払い/一本振込すべて対応） */
 function undoFromCollect(ri){
-  const r=results[ri]; if(!r) return;
+  const r=results[ri]; if(!r||wlLocked(r)) return;
   if(!confirm('この消込を取り消して「要確認」に戻します。よろしいですか？')) return;
   noAutoSet.add(r.key); saveNoAuto();   // 自動消込(🅐/②)を再適用させない＝要確認に留める
   let changed=false;
@@ -4460,6 +4656,7 @@ document.getElementById('collectBody').addEventListener('click',e=>{
 });
 function goReviewJump(ri){
   const r=results[ri]; if(!r)return;
+  wlKey=r.key; if(!inDept(r)){ const _b=Object.keys(H4_DEPTS).find(b=>resultDepts(r).some(d=>H4_DEPTS[b].indexOf(d)>=0)); if(_b){ h4Bu=_b; try{ localStorage.setItem('nyukin_home_bu',_b); }catch(_){} h4ApplyScope(false); } } $('resBody').classList.add('wlopen');
   deptTab='all'; resTab=isOrphan(r)?'orphan':'review';   // その入金が居るタブ（要確認／予定表にない）へ切り替えて飛ぶ＝参照先に必ず着く
   document.querySelectorAll('#resTabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===resTab));
   openDrawer('review');
@@ -4484,18 +4681,18 @@ document.getElementById('collectMonth').addEventListener('change',e=>{ collectMo
 
 /* ===== マスタ ===== */
 function saveMasterLocal(){ localStorage.setItem(MKEY,JSON.stringify(master)); }
-function saveIgnore(){ localStorage.setItem(MIGN,JSON.stringify([...ignoreSet])); }
-function saveIgnoreNames(){ try{ localStorage.setItem(MIGNAME,JSON.stringify([...ignoreNames.entries()])); }catch(e){} }
-function saveHold(){ try{ localStorage.setItem(MHOLD,JSON.stringify([...holdSet.entries()])); }catch(e){} }
+function saveIgnore(){ localStorage.setItem(MIGN,JSON.stringify([...ignoreSet])); scheduleSync(); }
+function saveIgnoreNames(){ try{ localStorage.setItem(MIGNAME,JSON.stringify([...ignoreNames.entries()])); }catch(e){} scheduleSync(); }
+function saveHold(){ try{ localStorage.setItem(MHOLD,JSON.stringify([...holdSet.entries()])); }catch(e){} scheduleSync(); }
 function _wk(e){ return (e.請求先||'')+'|'+(e.工事番号||e.code||''); }   // 工事の識別（月をまたいでも同じ工事なら一致）
-function allEntriesAllMonths(){ const seen=new Set(),a=[]; planSnaps.forEach(s=>{ (s.entries||[]).forEach(e=>{ const k=dispEntry(e); if(!seen.has(k)){ seen.add(k); a.push(e); } }); (s.pickKoji||[]).forEach(e=>{ const k=dispEntry(e); if(!seen.has(k)){ seen.add(k); a.push(e); } }); }); return a; }   // 全月・全部門の予定＋0円工事(pickKoji)も候補に（別月・今月予定0の工事も選べる・金額0なので自動候補にはならない＝安全）
+function allEntriesAllMonths(){ const seen=new Set(),a=[]; planSnaps.forEach(s=>{ (s.entries||[]).forEach(e=>{ const k=dispEntry(e); if(!seen.has(k)){ seen.add(k); a.push(e); } }); (s.pickKoji||[]).forEach(e=>{ const k=dispEntry(e); if(!seen.has(k)){ seen.add(k); a.push(e); } }); }); carryAll().forEach(e=>a.push(e)); return a; }   // 全月・全部門の予定＋0円工事(pickKoji)も候補に（別月・今月予定0の工事も選べる・金額0なので自動候補にはならない＝安全）
 function findEntryAll(eid){ return allEntriesAllMonths().find(e=>_eid(e)===eid)||null; }
-function saveNoAuto(){ try{ localStorage.setItem(MNOAUTO,JSON.stringify([...noAutoSet])); }catch(e){} }
+function saveNoAuto(){ try{ localStorage.setItem(MNOAUTO,JSON.stringify([...noAutoSet])); }catch(e){} scheduleSync(); }
 function saveDenbai(){ try{ localStorage.setItem(MDENBAI,JSON.stringify([...denbaiSet])); }catch(e){} }
 /* 取込データの保存（銀行・予定表）：順不同・別日でも残す。予定表はentriesのみ保存（xlsx本体は保存しない＝記入済み出力はセッション内で有効） */
 function saveBank(){ if(!allowPersist)return; try{ localStorage.setItem(MBANK,JSON.stringify(bankFiles)); }catch(e){} }
 function savePlan(){ if(!allowPersist)return; try{
-  const snaps=planSnaps.map(s=>({sid:s.sid,dept:s.dept,name:s.name,entries:s.entries,importedAt:s.importedAt,periodKey:s.periodKey||'',periodLabel:s.periodLabel||'',closeTags:s.closeTags||[],closeTag:s.closeTag||'',periodRange:s.periodRange||'',grid:s.grid||null}));  // zip/sheetXmlは保存しない（容量のため。記入済み予定表の出力は取り込んだセッション内で有効）。grid＝予定表ビュー用の元Excel内容／closeTags＝取り込んだ締め
+  const snaps=planSnaps.map(s=>({sid:s.sid,dept:s.dept,name:s.name,entries:s.entries,importedAt:s.importedAt,periodKey:s.periodKey||'',periodLabel:s.periodLabel||'',carry:s.carry||undefined,closeTags:s.closeTags||[],closeTag:s.closeTag||'',periodRange:s.periodRange||'',grid:s.grid||null}));  // zip/sheetXmlは保存しない（容量のため。記入済み予定表の出力は取り込んだセッション内で有効）。grid＝予定表ビュー用の元Excel内容／closeTags＝取り込んだ締め
   try{ localStorage.setItem(MPLAN,JSON.stringify({snaps:snaps, viewMode:viewMode, selDept:selDept, selDate:selDate, seq:_sidSeq})); }
   catch(qe){ snaps.forEach(s=>s.grid=null); localStorage.setItem(MPLAN,JSON.stringify({snaps:snaps, viewMode:viewMode, selDept:selDept, selDate:selDate, seq:_sidSeq})); }   // 容量オーバー時はグリッド抜きで保存（予定表ビューは簡易表示になる）
 }catch(e){} }
@@ -4503,8 +4700,11 @@ function renderMaster(){
   const tb=$('masterTbl').querySelector('tbody');
   const keys=Object.keys(master).sort();
   tb.innerHTML=keys.length?keys.map(k=>'<tr><td>'+esc(k)+'</td><td>'+esc((master[k]||[]).join(' ／ '))+'</td><td><span class="fchip"><span class="x" data-mdel="'+esc(k)+'">×</span></span></td></tr>').join(''):'<tr><td colspan="3" class="empty">まだありません（要確認で選ぶと増えます）</td></tr>';
-  renderExNames();
+  renderExNames(); renderOdd();
 }
+function renderOdd(){ const st=$('oddStep'); if(!st) return; const L=oddList(); st.style.display=L.length?'':'none'; $('oddN').textContent=L.length+'件';
+  $('oddBody').innerHTML='<div class="twrap"><table><thead><tr><th>振込の名前</th><th>いまの登録先</th><th></th></tr></thead><tbody>'+L.map(x=>'<tr><td>'+esc(x.nk)+'</td><td>'+esc(x.p)+'<div class="muted" style="font-size:11.5px">読み：'+esc(kanaOfPayee(x.p)[0]||'—')+'</div></td><td style="text-align:right;white-space:nowrap"><button class="btn sub mini" data-odd="ok" data-nk="'+esc(x.nk)+'" data-p="'+esc(x.p)+'">合っている</button> <button class="btn sub mini" data-odd="ng" data-nk="'+esc(x.nk)+'" data-p="'+esc(x.p)+'">登録を消す</button></td></tr>').join('')+'</tbody></table></div>'; }
+$('oddBody').addEventListener('click',e=>{ const b=e.target.closest('[data-odd]'); if(!b) return; setNameCk(b.dataset.nk,b.dataset.p,b.dataset.odd); dropNg(); afterMaster(); });
 function renderExNames(){
   const t=$('exNameTbl'); if(!t) return; const tb=t.querySelector('tbody');
   const ents=[...ignoreNames.entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1])));
@@ -4519,7 +4719,7 @@ $('masterTabs').addEventListener('click',e=>{ const b=e.target.closest('button')
 /* ===== STEP3 名義の紐づけ ===== */
 let _linkRows=[];
 function afterMaster(){ saveMasterLocal(); renderMaster(); pushMaster(); runMatch(); }  // runMatch→render→renderLink
-function addMasterKey(nk,payee){ master[nk]=master[nk]||[]; if(!master[nk].some(p=>normPayee(p)===normPayee(payee))) master[nk].push(payee); afterMaster(); }
+function addMasterKey(nk,payee){ setNameCk(nk,payee,'ok'); master[nk]=master[nk]||[]; if(!master[nk].some(p=>normPayee(p)===normPayee(payee))) master[nk].push(payee); afterMaster(); }
 function uniqueBankNames(){
   const m={}, seen=new Set();
   bankFiles.forEach(bf=>bf.deposits.forEach(d=>{ const k=depKey(d); if(seen.has(k))return; seen.add(k);
@@ -4583,10 +4783,10 @@ $('bulkLink').addEventListener('click',()=>{
 $('onlyUnlinked').addEventListener('change',renderLink);
 (function(){ const b=$('aiNayoseBtn'); if(b) b.addEventListener('click',aiNayose); })();
 $('masterReload').addEventListener('click',()=>loadMaster(true));
-$('masterSave').addEventListener('click',pushMaster);
+$('masterSave').addEventListener('click',()=>pushShared(true));
 
 /* ===== GAS 同期（任意）===== */
-function setGasState(s){ const el=$('gasState'); el.className='pill '+(s==='on'?'on':'off'); el.textContent={on:'🟢 共有中（全員に反映）',off:'⚪ 未接続',lock:'合言葉が必要',loading:'同期中…',err:'⚠ エラー'}[s]||s; }
+function setGasState(s){ const el=$('gasState'); el.className='pill '+(s==='on'?'on':'off'); el.textContent={on:'🟢 共有中（全員に反映）',off:'⚪ 未接続',lock:'合言葉が必要',loading:'同期中…',err:'⚠ エラー',wait:'⚠ まだ送れていない変更があります（自動で送り直します）'}[s]||s; }
 /* （改善6 2026-12-16）共有GASとのやりとりは全部ここを通す。ふだんは合言葉なし。GASに APP_PASS を入れたときだけ聞く */
 let gasPass=(function(){ try{ return localStorage.getItem('nyukin_pass')||''; }catch(e){ return ''; } })();
 function homeReady(){ setTimeout(()=>{ const p=$('pane-home'); if(!p||!p.classList.contains('h4wait')) return; p.classList.remove('h4wait'); p.removeAttribute('aria-busy'); try{ _h4Anim=true; if(!h4Moved){ const d=h4DefaultYM(); h4Y=d.y; h4M=d.m; } h4ApplyScope(true); }catch(e){} },80); }   // ホームの読み込み中を消す
@@ -4596,7 +4796,7 @@ async function gasCall(action,extra){
   if(action==='load' && early && window.__earlyUrl===GAS_URL){ try{ res=await early; }catch(_){ res=null; } }
   if(!res) res=await fetch(GAS_URL,{method:'POST',body:JSON.stringify(Object.assign({action:action,pw:gasPass},extra||{}))});
   let d; try{ d=await res.json(); }catch(_){ throw new Error('共有データの返事が読めませんでした'); }
-  if(!d||!d.ok){ const e=new Error((d&&d.error)||({pass:'合言葉が違います',setup:'GASに合言葉が設定されていません',busy:'ほかの人が保存中です'})[d&&d.code]||'共有データとつながりませんでした'); e.code=d&&d.code; e.status=d&&d.status; throw e; }
+  if(!d||!d.ok){ const e=new Error((d&&d.error)||({pass:'合言葉が違います',setup:'GASに合言葉が設定されていません',busy:'ほかの人が保存中です',old:'この画面は古い版です。ページを開き直してください'})[d&&d.code]||'共有データとつながりませんでした'); e.code=d&&d.code; e.status=d&&d.status; throw e; }
   return d;
 }
 async function geminiViaGas(body){
@@ -4628,65 +4828,106 @@ function mergeMaster(remote){
 }
 /* 中央共有：入金プールをフラット化（重複除外・rawは送らない） */
 function leanDeposits(){ const seen=new Set(),out=[]; bankFiles.forEach(bf=>bf.deposits.forEach(d=>{ const k=depKey(d); if(seen.has(k))return; seen.add(k); out.push({key:k,date:d.date,name:d.name,amount:d.amount,bank:d.bank,src:d.src,kind:d.kind,importedAt:d.importedAt||''}); })); return out; }
-/* 中央の状態をローカルへマージ（名義・入金・確定・内訳。ローカル変更を優先で残す） */
-function mergeShared(d){
-  mergeMaster(d&&d.master);
-  const have=new Set(); bankFiles.forEach(bf=>bf.deposits.forEach(x=>have.add(depKey(x))));
-  const add=((d&&d.bank)||[]).filter(x=>x&&x.key&&!have.has(x.key)).map(x=>({date:normDate(x.date),name:x.name,amount:x.amount,bank:x.bank,src:x.src,kind:x.kind,importedAt:normDate(x.importedAt)}));
-  if(add.length) bankFiles.push({name:'（中央共有）入金プール',bank:'共有',deposits:add,dup:0,importedAt:''});
-  confirmed=Object.assign({},(d&&d.confirmed)||{},confirmed);
-  splitConfirm=Object.assign({},(d&&d.split)||{},splitConfirm);
-  multiConfirm=Object.assign({},(d&&d.multi)||{},multiConfirm);
-  if(d && Array.isArray(d.denbai)) d.denbai.forEach(k=>denbaiSet.add(k));   // 電債確認済（残が大きい一部入金）を共有マージ（ローカルも保持）
-  if(d && Array.isArray(d.prevs)) d.prevs.forEach(p=>{ if(Array.isArray(p)&&p[0]&&!prevSet.has(p[0])) prevSet.set(p[0],p[1]||{}); });   // 前月請求分の処理を共有マージ（ローカル優先）
-  if(d && Array.isArray(d.tokui) && d.tokui.length){ mergeTokui(d.tokui, null); }   // 中央共有の得意先マスタ追加分（内蔵との差分）を取り込む
-  if(d && Array.isArray(d.ailog) && d.ailog.length){   // AI読取履歴を共有マージ（t+fileで重複排除・ローカル優先）
-    const seen=new Set(AI_LOG.map(e=>(e.t||'')+'|'+(e.file||''))); let addedAi=false;
-    d.ailog.forEach(e=>{ if(e && !seen.has((e.t||'')+'|'+(e.file||''))){ AI_LOG.push(e); addedAi=true; } });
-    if(addedAi) saveAiLog();
-  }
-  // 予定表：中央共有から「部門＋対象月(periodKey)ごとに、ローカルに無い分だけ」取り込む（v2.1修正＝一度でも予定表を入れたPCが他PCの予定表を受け取れないバグの修正。全か無かを廃止）
-  if(d && d.plan){
-    addCov(d.plan.cov);   // 取り込んだ期間
-    const _have=new Set(planSnaps.map(s=>s.dept+'|'+(s.periodKey||s.name||'')));
-    let _added=0;
-    const _addIfNew=(sn)=>{ if(!sn||!sn.entries||!sn.entries.length)return; const k=(sn.dept||'土木')+'|'+(sn.periodKey||sn.name||''); if(_have.has(k))return; _have.add(k);
-      addSnap({dept:sn.dept||'土木', name:sn.name||('（中央共有）'+(sn.dept||'予定表')), entries:sn.entries, importedAt:sn.importedAt||'', periodKey:sn.periodKey||'', periodLabel:sn.periodLabel||'', closeTags:sn.closeTags||[], closeTag:sn.closeTag||'', periodRange:sn.periodRange||''}); _added++; };
-    if(Array.isArray(d.plan.snaps)) d.plan.snaps.forEach(_addIfNew);            // v2.1新形式＝全月スナップ配列
-    else {                                                                      // 旧形式（doboku/yayoi）も互換で受け入れ
-      if(d.plan.doboku) _addIfNew({dept:'土木', name:d.plan.doboku.name, entries:d.plan.doboku.entries});
-      if(Array.isArray(d.plan.yayoi)) d.plan.yayoi.forEach(p=>_addIfNew({dept:p.dept, name:p.name, entries:p.entries}));
-    }
-    if(_added && planSnaps.length) applyPlanSel();
-  }
-}
 function planShare(){ bankFiles.forEach(b=>{ if(b.bank!=='共有') addCov(covOf(b.name,b.deposits)); });
-  return { cov:bankCov, snaps: planSnaps.map(s=>({dept:s.dept, name:s.name, periodKey:s.periodKey||'', periodLabel:s.periodLabel||'', importedAt:s.importedAt||'', closeTags:s.closeTags||[], closeTag:s.closeTag||'', periodRange:s.periodRange||'', entries:s.entries||[]})),   // v2.1修正＝全月スナップを periodKey 付きで共有（他PCでも全月が見える・「〜月分」も届く）／closeTags＝締め
+  return { cov:bankCov, nameCk:nameCk, snaps: planSnaps.map(s=>({dept:s.dept, name:s.name, periodKey:s.periodKey||'', periodLabel:s.periodLabel||'', importedAt:s.importedAt||'', carry:s.carry||undefined, closeTags:s.closeTags||[], closeTag:s.closeTag||'', periodRange:s.periodRange||'', entries:s.entries||[]})),   // v2.1修正＝全月スナップを periodKey 付きで共有（他PCでも全月が見える・「〜月分」も届く）／closeTags＝締め
   doboku: planDoboku?{name:planDoboku.name,entries:planDoboku.entries}:null, yayoi: planYayoi.map(p=>({name:p.name,dept:p.dept,entries:p.entries})) }; }   // doboku/yayoi は旧GAS互換で残置
 function hasPlanData(){ return planSnaps.some(s=>s.entries&&s.entries.length) || !!((planDoboku&&planDoboku.entries&&planDoboku.entries.length)||planYayoi.some(p=>p.entries&&p.entries.length)); }
 function sharedBody(){ const o={master:master,bank:leanDeposits(),confirmed:confirmed,split:splitConfirm,multi:multiConfirm}; if(denbaiSet.size) o.denbai=[...denbaiSet]; if(prevSet.size) o.prevs=[...prevSet.entries()]; if(hasPlanData()) o.plan=planShare(); const tx=tokuiExtras(); if(tx.length) o.tokui=tx; if(AI_LOG.length) o.ailog=AI_LOG; return JSON.stringify(o); }  // 予定表があるときだけ共有／得意先マスタは内蔵との差分だけ共有／AI読取履歴も共有（全PCで同じ結果）
-let _sharedSig='';   // 共有にある中身のしるし。同じなら送らない
-function sharedSig(o){ const c=v=>Array.isArray(v)?'['+v.map(c).join(',')+']':(v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+c(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v));
-  const e=x=>(x==null||(typeof x==='object'&&!Object.keys(x).length))?'':c(x), m={}; Object.keys(o.master||{}).forEach(k=>{ m[k]=(o.master[k]||[]).slice().sort(); });
-  return [e(m),(o.bank||[]).map(b=>b.key).sort().join('\n'),e(o.confirmed),e(o.split),e(o.multi),e(o.plan),e(o.tokui),e(o.ailog),e((o.prevs||[]).slice().sort()),e((o.denbai||[]).slice().sort())].join('\u0001'); }
-async function pushShared(){ if(!GAS_URL) return; if(!gasReady){ setGasState('err'); return; } setGasState('loading');
-  try{ const body=JSON.parse(sharedBody()), sig=sharedSig(body); if(sig!==_sharedSig){ await gasCall('save',{data:body}); _sharedSig=sig; } setGasState('on'); if($('masterInfo')) $('masterInfo').textContent='中央へ保存：名義 '+Object.keys(master).length+' ／ 入金 '+leanDeposits().length+'件'; }
-  catch(e){ if(e.code==='pass') passWrong(); else if(e.code==='busy'){ setGasState('loading'); scheduleSync(3000); } else setGasState('err'); }
-}
-let _syncT=null;
-function scheduleSync(ms){ if(!GAS_URL)return; clearTimeout(_syncT); _syncT=setTimeout(pushShared,ms||700); }  // 変更をまとめて中央へ
-function pushMaster(){ pushShared(); }         // 互換：名義変更時も全状態を同期
+/* ===== （改善12 2026-12-16）共有は「変えた分だけ」送る =====
+   _base＝共有シートにある中身（最後に受け取ったもの）。今の画面との違いだけを送り、GASが1人ずつ順番に反映して、全員分の最新を返す。
+   送れていない変更は nyukin_outbox に「どれを変えたか」だけ残し、次に開いたときに送る */
+const OUTBOX='nyukin_outbox';
+let closedM=(function(){ try{ return JSON.parse(localStorage.getItem('nyukin_closed')||'{}')||{}; }catch(e){ return {}; } })();   // 締めた月：部|年月 → {at,sig}
+function saveClosed(){ try{ localStorage.setItem('nyukin_closed',JSON.stringify(closedM)); }catch(e){} scheduleSync(50); }
+let _base=null, _syncT=null, _syncing=false, _again=false, _lastSync=0, _needDraw=null, _carry=null;
+function canon(v){ return Array.isArray(v)?'['+v.map(canon).join(',')+']':(v&&typeof v==='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v)); }
+function leanEnt(list){ return (list||[]).map(e=>{ const o=Object.assign({},e); delete o.snapId; return o; }); }   // snapId はこの画面の中だけの番号
+function leanSnap(s){ return {dept:s.dept||'土木',name:s.name||'',periodKey:s.periodKey||'',periodLabel:s.periodLabel||'',importedAt:s.importedAt||'',carry:s.carry?leanEnt(s.carry):undefined,closeTags:s.closeTags||[],closeTag:s.closeTag||'',periodRange:s.periodRange||'',entries:leanEnt(s.entries)}; }
+function shareSnapKey(s){ return (s.dept||'土木')+'|'+(s.periodKey||s.name||''); }
+function bankOf(x){ const d={date:normDate(x.date),name:x.name,amount:x.amount,bank:x.bank,src:x.src,kind:x.kind,importedAt:normDate(x.importedAt||'')}, q=/\|#(\d+)$/.exec(x.key||''); if(q) d.seq=+q[1]; return d; }
+/* 中身を「区分＋key → 値」の1段の表にする。値は文字にしておき、違いを比べる */
+function flat(d){ const o=new Map(), put=(s,k,v)=>o.set(s+'\u0001'+k,{v:v,c:s==='b'?'1':canon(v)}), each=(s,m)=>Object.keys(m||{}).forEach(k=>put(s,k,m[k]));
+  Object.keys(d.master||{}).forEach(n=>[].concat(d.master[n]||[]).forEach(p=>{ if(p) put('m',n+'\t'+p,1); }));
+  (d.bank||[]).forEach(b=>{ if(b&&b.key) put('b',b.key,b); });
+  each('c',d.confirmed); each('s',d.split); each('x',d.multi);
+  (d.denbai||[]).forEach(k=>put('d',k,k)); (d.prevs||[]).forEach(p=>{ if(Array.isArray(p)&&p[0]) put('p',p[0],[p[0],p[1]||{}]); });
+  (d.tokui||[]).forEach(t=>t&&t.kanji&&t.kana&&put('t',t.kanji+'|'+t.kana,{kanji:t.kanji,kana:t.kana})); (d.ailog||[]).forEach(e=>{ if(e) put('a',(e.t||'')+'|'+(e.file||''),e); });
+  Object.keys(d.marks||{}).forEach(k=>put(k.slice(0,1),k.slice(2),d.marks[k]));
+  const p=d.plan||{}; each('k',p.nameCk); (p.cov||[]).forEach(c=>put('v',c.src+'|'+c.from+'|'+c.to,c));
+  (Array.isArray(p.snaps)?p.snaps:[].concat(p.doboku?[{dept:'土木',name:p.doboku.name,entries:p.doboku.entries}]:[],p.yayoi||[])).forEach(s=>{ if(s&&s.entries&&s.entries.length) put('n',shareSnapKey(s),leanSnap(s)); });
+  return o; }
+function marksOf(){ const o={}; Object.keys(closedM).forEach(k=>{ o['z|'+k]=closedM[k]; }); ignoreSet.forEach(k=>{ o['i|'+k]=1; }); noAutoSet.forEach(k=>{ o['u|'+k]=1; }); ignoreNames.forEach((v,k)=>{ o['g|'+k]=v; }); holdSet.forEach((v,k)=>{ o['h|'+k]=v; }); return o; }
+function mine(){ bankFiles.forEach(b=>{ if(b.bank!=='共有') addCov(covOf(b.name,b.deposits)); });
+  const o=flat({master:master,bank:leanDeposits(),confirmed:confirmed,split:splitConfirm,multi:multiConfirm,denbai:[...denbaiSet],prevs:[...prevSet.entries()],tokui:tokuiExtras(),marks:marksOf(),ailog:AI_LOG.slice(0,300),plan:{cov:bankCov,nameCk:nameCk,snaps:planSnaps}});
+  o.forEach(x=>{ if(x.v&&typeof x.v==='object') x.v=JSON.parse(JSON.stringify(x.v)); }); return o; }   // 写しを取る（送っている間に画面で変わってもよいように）
+const KEEP=/^[ta]\u0001/;   // 得意先とAI読取の履歴は、この画面に無くても共有からは消さない
+function diffOf(a,b){ const set=[],del=[]; b.forEach((x,k)=>{ const y=a.get(k); if(!y||y.c!==x.c) set.push(k); }); a.forEach((y,k)=>{ if(!b.has(k)&&!KEEP.test(k)) del.push(k); }); return {set:set,del:del}; }
+function readOut(){ try{ const o=JSON.parse(localStorage.getItem(OUTBOX)||'null'); return o&&Array.isArray(o.set)&&Array.isArray(o.del)?o:null; }catch(e){ return null; } }
+function keepOut(m){ if(!allowPersist||!_base) return; try{ const d=diffOf(_base,m||mine()); if(!gasReady&&_carry){ const n=new Set(d.set.concat(d.del)); _carry.set.forEach(k=>{ if(!n.has(k)) d.set.push(k); }); _carry.del.forEach(k=>{ if(!n.has(k)) d.del.push(k); }); } if(!gasReady&&!_carry) return; localStorage.setItem(OUTBOX,JSON.stringify(d)); }catch(e){} }
+/* 受け取った中身に合わせて、この画面の違うところだけ直す。戻り値＝直した数 */
+function applyTo(target){ const now=mine(), d=diffOf(now,target), maps={c:confirmed,s:splitConfirm,x:multiConfirm,k:nameCk,z:closedM}, sets={i:ignoreSet,u:noAutoSet,g:ignoreNames,h:holdSet}; let snap=false; const goneBank=new Set(), addBank=[];
+  d.del.forEach(id=>{ const i=id.indexOf('\u0001'), s=id.slice(0,i), k=id.slice(i+1);
+    if(maps[s]) delete maps[s][k]; else if(sets[s]) sets[s].delete(k); else if(s==='m'){ const q=k.split('\t'), a=(master[q[0]]||[]).filter(p=>p!==q[1]); if(a.length) master[q[0]]=a; else delete master[q[0]]; }
+    else if(s==='b') goneBank.add(k); else if(s==='d') denbaiSet.delete(k); else if(s==='p') prevSet.delete(k);
+    else if(s==='v') bankCov=bankCov.filter(c=>c.src+'|'+c.from+'|'+c.to!==k); else if(s==='n'){ planSnaps=planSnaps.filter(x=>shareSnapKey(x)!==k); snap=true; } });
+  d.set.forEach(id=>{ const i=id.indexOf('\u0001'), s=id.slice(0,i), k=id.slice(i+1), v=JSON.parse(JSON.stringify(target.get(id).v));
+    if(maps[s]) maps[s][k]=v; else if(sets[s]){ if(sets[s] instanceof Map) sets[s].set(k,v); else sets[s].add(k); } else if(s==='m'){ const q=k.split('\t'); (master[q[0]]=master[q[0]]||[]).push(q[1]); }
+    else if(s==='b') addBank.push(bankOf(v)); else if(s==='d') denbaiSet.add(k); else if(s==='p') prevSet.set(v[0],v[1]); else if(s==='v') addCov([v]);
+    else if(s==='n'){ planSnaps=planSnaps.filter(x=>shareSnapKey(x)!==k); addSnap(v); snap=true; }
+    else if(s==='t') mergeTokui([v],null); else if(s==='a'){ const j=AI_LOG.findIndex(e=>(e.t||'')+'|'+(e.file||'')===k); if(j>=0) AI_LOG[j]=v; else AI_LOG.push(v); } });
+  if(goneBank.size){ bankFiles.forEach(f=>{ f.deposits=f.deposits.filter(x=>!goneBank.has(depKey(x))); }); bankFiles=bankFiles.filter(f=>f.deposits.length); }
+  if(addBank.length){ let f=bankFiles.find(x=>x.bank==='共有'); if(!f){ f={name:'（中央共有）入金プール',bank:'共有',deposits:[],dup:0,importedAt:''}; bankFiles.push(f); } f.deposits=f.deposits.concat(addBank); }
+  dropNg(); if(snap&&planSnaps.length) applyPlanSel(); else if(snap){ planDoboku=null; planYayoi=[]; applyPlanSel(); }
+  return d.set.length+d.del.length; }
+function typing(){ const a=document.activeElement; return !!(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&!/^(button|checkbox|radio|file|hidden)$/.test(a.type||'')); }
+function saveAllLocal(){ try{ saveMasterLocal(); saveConfirmed(); }catch(e){} saveNameCk(); saveBank(); saveSplit(); saveMulti(); savePlan(); savePrev(); saveDenbai(); saveAiLog(); saveIgnore(); saveIgnoreNames(); saveHold(); saveNoAuto(); try{ localStorage.setItem('nyukin_closed',JSON.stringify(closedM)); }catch(e){} try{ localStorage.setItem('nyukin_bankcov',JSON.stringify(bankCov)); }catch(e){} }
+function drawShared(n){ if(typing()){ _needDraw=(_needDraw||0)+n; return; }   // 入力の途中では画面を描き直さない
+  _needDraw=null; renderMaster(); renderBankFiles(); renderPlanFiles(); if(!bankFiles.length||!(planDoboku||planYayoi.length)) results=[]; render(); autoMatch(); toast('ほかの人の変更を取り込みました（'+n+'件）'); }
+document.addEventListener('focusout',()=>setTimeout(()=>{ if(_needDraw&&!typing()) drawShared(_needDraw); },60));
+/* 同じ入金を、ほかの人も変えていたときに知らせる（内容は、あとから保存したこの画面のもの） */
+function tellClash(was,base,sent){ const ks=[...new Set((was||[]).filter(w=>{ const id=w[0]+'\u0001'+w[1], b=base.get(id), m=sent.get(id), c=w[2]==null?'':canon(w[2]); return c!==(b?b.c:'')&&c!==(m?m.c:''); }).map(w=>w[1]))]; if(!ks.length) return;
+  const nm=k=>{ const r=results.find(x=>x.key===k); return r?r.d.name+' ¥'+yen(r.d.amount):k; };
+  alert('ほかの人も同じ入金を変えていました。\nこの画面の内容で保存したので、見直してください。\n\n'+ks.slice(0,8).map(nm).join('\n')+(ks.length>8?'\nほか'+(ks.length-8)+'件':'')); }
+/* 受け取り。sent＝送った時点のこの画面。送ったあとに変えた分は残す */
+function receive(d,sent){ const r=flat(d.data||{}), t=new Map(r), now=mine(), late=diffOf(sent,now); late.set.forEach(k=>t.set(k,now.get(k))); late.del.forEach(k=>t.delete(k));
+  _base=r; const n=applyTo(t); return {n:n,late:late.set.length+late.del.length}; }
+async function pushShared(force){ clearTimeout(_syncT); if(!GAS_URL||!allowPersist) return; if(!gasReady){ keepOut(); setGasState('err'); return; }
+  if(_syncing){ _again=true; return; } _syncing=true; let next=0;
+  try{ const m=mine(), d=diffOf(_base,m), cut=k=>{ const i=k.indexOf('\u0001'); return [k.slice(0,i),k.slice(i+1)]; }; keepOut(m);
+    if(d.set.length||d.del.length||force===true){ setGasState('loading'); const base=_base; let res=null;
+      try{ res=await gasCall('sync',{set:d.set.map(k=>cut(k).concat([m.get(k).v])),del:d.del.map(cut)}); }
+      catch(e){ if(e.code!=='bad') throw e; await pushOld(d,m); }   // GASがまだ古いとき
+      _lastSync=Date.now();
+      if(res){ const g=receive(res,m); if(g.n){ saveAllLocal(); drawShared(g.n); } if(g.late) _again=true; tellClash(res.was,base,m); } }
+    keepOut(); setGasState('on'); if($('masterInfo')) $('masterInfo').textContent='中央へ保存：名義 '+Object.keys(master).length+' ／ 入金 '+leanDeposits().length+'件'; }
+  catch(e){ if(e.code==='pass') passWrong(); else if(e.code==='old') setGasState('err'); else { keepOut(); setGasState(e.code==='busy'?'loading':'wait'); next=e.code==='busy'?3000:15000; } }
+  _syncing=false; if(next) scheduleSync(next); else if(_again){ _again=false; scheduleSync(300); } }
+/* 貼り替え前のGAS用：先に最新を読んで足してから、今までどおり全部を送る */
+async function pushOld(d,m){ const r=flat((await gasCall('load')).data||{}), now=mine(), t=new Map(now), del=new Set(d.del), set=new Set(d.set); diffOf(m,now).set.forEach(k=>set.add(k)); r.forEach((x,k)=>{ if(del.has(k)||set.has(k)) return; t.set(k,x); });
+  const n=applyTo(t), s=mine(); await gasCall('save',{data:JSON.parse(sharedBody())}); _base=s; if(n){ saveAllLocal(); drawShared(n); } }
+function scheduleSync(ms){ if(!GAS_URL||!allowPersist)return; clearTimeout(_syncT); _syncT=setTimeout(pushShared,typeof ms==='number'?ms:700); setTimeout(keepOut,0); }  // 変更をまとめて中央へ
+function pushMaster(){ scheduleSync(50); }         // 互換：名義変更時も全状態を同期
 function loadMaster(manual){ connectGas(manual); }
 async function connectGas(manual,fromAsk){   // つながれば true、だめなら理由の文字を返す
   if(!GAS_URL){ setGasState('off'); homeReady(); return '共有先がありません'; }
-  setGasState('loading');
+  if(!allowPersist){ setGasState('off'); homeReady(); return 'サンプルの表示中です'; }
+  if(gasReady){ await pushShared(true); return true; }
+  setGasState('loading'); const first=!_base; if(first){ _base=mine(); _carry=readOut(); }   // 読む前の中身。ここから変えた分を「まだ送っていない変更」とみる
   try{
-    const d=await gasCall('load'); try{ _sharedSig=sharedSig(d.data||{}); }catch(_){ _sharedSig=''; } mergeShared(d.data||{}); gasReady=true;
-    saveMasterLocal(); saveBank(); saveConfirmed(); saveSplit(); saveMulti(); savePlan();
+    const d=await gasCall('load'), r=flat(d.data||{}), now=mine(), t=new Map(r), ch=diffOf(_base,now), c=_carry;
+    if(!c||d.v!==2) now.forEach((x,k)=>{ if(!t.has(k)&&!(c&&c.del.includes(k))) t.set(k,x); });   // はじめての回：このPCにだけあるものも残す（消さない）
+    if(c){ c.set.forEach(k=>{ if(now.has(k)) t.set(k,now.get(k)); }); c.del.forEach(k=>{ if(!now.has(k)) t.delete(k); }); }
+    ch.set.forEach(k=>t.set(k,now.get(k))); ch.del.forEach(k=>t.delete(k));
+    _base=r; gasReady=true; _lastSync=Date.now(); applyTo(t); _carry=null;
+    saveAllLocal(); keepOut();
     renderMaster(); renderBankFiles(); renderPlanFiles(); render(); autoMatch(); homeReady();
     await pushShared(); return true;
-  }catch(e){ homeReady(); if(e.code==='pass'){ setGasState('lock'); if(!fromAsk) passWrong(); } else setGasState(manual?'err':'off'); return e.message; }
+  }catch(e){ homeReady(); if(e.code==='pass'){ setGasState('lock'); if(!fromAsk) passWrong(); } else { setGasState(manual?'err':'off'); if(!gasReady) setTimeout(()=>{ if(!gasReady) connectGas(); },e.code==='busy'?3000:20000); } return e.message; }
 }
+/* 画面に戻ってきたら、ほかの人の変更を受け取る。閉じるときは、送れていない変更を残す */
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ keepOut(); return; } if(gasReady&&Date.now()-_lastSync>20000) pushShared(true); });
+window.addEventListener('focus',()=>{ if(gasReady&&Date.now()-_lastSync>20000) pushShared(true); });
+window.addEventListener('pagehide',()=>keepOut());
 $('gasUrl').addEventListener('change',e=>{ GAS_URL=e.target.value.trim(); localStorage.setItem('nyukin_gas',GAS_URL); if(GAS_URL) connectGas(); else setGasState('off'); });
 
 /* ===== ファイル読み込み ===== */
@@ -4702,7 +4943,7 @@ function decodeMaybeSjis(buf){
 }
 function stampDate(){ const d=new Date(); return d.getFullYear()+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+('0'+d.getDate()).slice(-2); }
 function readBank(file){
-  return file.arrayBuffer().then(buf=>{ const text=decodeMaybeSjis(buf); const p=parseBankCsv(text,file.name);
+  return file.arrayBuffer().then(buf=>{ const text=decodeMaybeSjis(buf); const p=parseBankCsv(text,file.name); p.deposits=numberDeps(p.deposits);
     if(p.bank==='不明' || p.deposits.length===0){
       const first=(text.split(/\r?\n/).find(l=>l.trim())||'').slice(0,160);
       alert('この銀行CSVを読み取れませんでした：'+file.name+'\n\n先頭行:\n'+first+'\n\n静銀＝「照会口座／入金金額」、島掛＝「お預かり金額」の見出しが必要です。\n書式が違う場合は、この先頭行を担当に伝えてください。');
@@ -4857,10 +5098,10 @@ function meigiCommit(ok){ if(_mgBusy) return; _mgBusy=true; const q=meigiQueue()
   }
 }
 window.meigiCommit=meigiCommit; window.renderMeigi=renderMeigi;
-$('bankFiles').addEventListener('click',e=>{ const d=e.target.closest('[data-bdel]'); if(d){ const _bx=bankFiles.splice(+d.dataset.bdel,1)[0]; if(_bx&&_bx.name){ bankCov=bankCov.filter(c=>c.file!==_bx.name); try{ localStorage.setItem('nyukin_bankcov',JSON.stringify(bankCov)); }catch(_e){} } renderBankFiles(); results=[]; render(); scheduleSync(); } });
-$('planFiles').addEventListener('click',e=>{ const d=e.target.closest('[data-pdel]'); if(d){ const sid=d.dataset.pdel; planSnaps=planSnaps.filter(s=>s.sid!==sid); selDate='latest'; applyPlanSel(); renderPlanFiles(); results=[]; render(); scheduleSync(); return; }
+$('bankFiles').addEventListener('click',e=>{ const d=e.target.closest('[data-bdel]'); if(d){ if(allowPersist&&!confirm('この入金データを消しますか？\nほかの人の画面からも消えます。'))return; const _bx=bankFiles.splice(+d.dataset.bdel,1)[0]; if(_bx&&_bx.name){ bankCov=bankCov.filter(c=>c.file!==_bx.name); try{ localStorage.setItem('nyukin_bankcov',JSON.stringify(bankCov)); }catch(_e){} } renderBankFiles(); results=[]; render(); scheduleSync(); } });
+$('planFiles').addEventListener('click',e=>{ const d=e.target.closest('[data-pdel]'); if(d){ if(allowPersist&&!confirm('この予定表を消しますか？\nほかの人の画面からも消えます。'))return; const sid=d.dataset.pdel; planSnaps=planSnaps.filter(s=>s.sid!==sid); selDate='latest'; applyPlanSel(); renderPlanFiles(); results=[]; render(); scheduleSync(); return; }
   const t=e.target.closest('[data-tdel]'); if(t){ if(!confirm('取り込んだ得意先マスタを消しますか？（名前での自動確定が無効になります）'))return; tokuiMaster=[]; tokuiInfo=null; _inPlanSet=null; saveTokui(); renderPlanFiles(); results=[]; autoMatch(); render(); } });
-$('clearPlan').addEventListener('click',()=>{ if(planSnaps.length && !confirm('取り込んだ予定表を全部消しますか？'))return; planSnaps=[]; selDate='latest'; applyPlanSel(); results=[]; renderPlanFiles(); render(); scheduleSync(); });
+$('clearPlan').addEventListener('click',()=>{ if(planSnaps.length && !confirm('取り込んだ予定表を全部消しますか？\nほかの人の画面からも消えます。'))return; planSnaps=[]; selDate='latest'; applyPlanSel(); results=[]; renderPlanFiles(); render(); scheduleSync(); });
 /* ③ 支払通知書（AI）ホーム入口：クリック／ドラッグ&ドロップ */
 try{ updateAiBadge(); }catch(e){}   // モデル・利用状況を初期表示
 (function(){ const b=$('aiLogBtn'); if(b) b.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); openAiLog(); }); })();
@@ -4930,7 +5171,8 @@ function setCell(xml, ref, value, isNum){
 $('outDoboku').addEventListener('click',()=>{
   if(!planDoboku) return;
   let xml=planDoboku.sheetXml;
-  const done=results.filter(r=>r.status==='matched'&&r.entry.type==='土木');
+  const _ds=pickSnaps('土木'), _sid=_ds.length?_ds[_ds.length-1].sid:'', mine=e=>e&&e.type==='土木'&&e.row!=null&&!e.carried&&e.snapId===_sid;   // （改善11）このシートの請求だけ
+  const done=results.filter(r=>r.status==='matched'&&mine(r.entry));
   done.forEach(r=>{
     const row=r.entry.row;
     xml=setCell(xml,'L'+row, r.d.date, false);      // 入金日
@@ -4941,7 +5183,7 @@ $('outDoboku').addEventListener('click',()=>{
   // v0.3 複数工事への充当（各工事の行に実入金・控除を記入）
   results.filter(r=>isMulti(r)&&multiOk(r)).forEach(r=>{
     const mc=multiConfirm[r.key]; const dist=multiDistDed(mc);
-    entriesByEids(mc.combo).filter(e=>e.type==='土木').forEach(e=>{
+    entriesByEids(mc.combo).filter(mine).forEach(e=>{
       const row=e.row, eid=_eid(e), ded=(dist[eid]||0), act=planAmt(e)-ded;
       xml=setCell(xml,'L'+row, r.d.date, false);
       xml=setCell(xml,'M'+row, r.d.bank, false);
@@ -5008,16 +5250,16 @@ const NEO_BANKIN=(bank)=> /島|掛/.test(String(bank||'')) ? {ic:'2216',in:'振�
 const NEO_DED={ '手数料':{ku:'23',kn:'手数料',ic:'3521',in:'手数料'}, '相殺':{ku:'31',kn:'相殺',ic:'3561',in:'相殺'}, '安全協力費':{ku:'32',kn:'協会費',ic:'3541',in:'安全協力会費'}, '協会費':{ku:'32',kn:'協会費',ic:'3541',in:'安全協力会費'} };
 const NEO_HEAD=['伝票番号','伝票日付','請求先コード','請求先略称','行番号','会計転送フラグ','データ受入フラグ','転送済フラグ','取引区分','取引区分名称','伝票区分','伝票区分名称','借方入金額','入金要素内訳コード','入金要素内訳名称','手形番号','手形期日','銀行コード','銀行支店コード','銀行名称','銀行支店名称','売上伝票番号','備考１','備考２','工事番号','工事枝番','工事略称','工事別入金額','作成日','作成者','更新日','更新者','予備１'];
 function _neoRow(v){ const cd=stampDate(); return [v.den,v.date,v.code,v.name,String(v.line),'','0','','0','通常',v.ku,v.kn,String(v.amt),v.ic,v.iname,'','','','','','','','','',v.kojiNo,v.kojiBr||'0',v.kojiName||'',String(v.amt),cd,'oishi',cd,'oishi','']; }
-function buildNeoCsv(){
+function buildNeoCsv(dry){ dry=dry===true;
   _askedNeo=new Set();
-  const sNo=prompt('開始伝票番号を入力してください。\n（空欄のままOK＝どっと原価側で自動採番）','');
+  const sNo=dry?'':prompt('開始伝票番号を入力してください。\n（空欄のままOK＝どっと原価側で自動採番）','');
   if(sNo===null) return;
   let den = (sNo && /^\d+$/.test(sNo.trim())) ? parseInt(sNo.trim(),10) : null;
   const nextDen=()=> den==null ? '' : String(den++);
-  const out=[NEO_HEAD.slice()]; const missing=new Set();
+  const out=[NEO_HEAD.slice()]; const missing=new Set(), noKind=[], noKindAt=[];
   const pushVoucher=(name,date,bank,lines)=>{   // lines=[{kind:'振込'|'手数料'|'相殺'|'協会費'|'安全協力費', amt, kojiNo, kojiName}]
-    const items=lines.filter(l=>l.amt>0); if(!items.length) return;
-    const code=neoCode(name)||askNeoCode(name); if(!code) missing.add(name);
+    const items=[]; lines.forEach(l=>{ if(!(l.amt>0)) return; const s=items.find(x=>x.kind===l.kind&&x.kojiNo===l.kojiNo); if(s) s.amt+=l.amt; else items.push(Object.assign({},l)); }); if(!items.length) return;   // 同じ工事・同じ種類は1行にまとめる（前月の残り＋今月分）
+    const code=neoCode(name)||(dry?'':askNeoCode(name)); if(!code) missing.add(name);
     const dnum=nextDen(); let line=1;
     items.forEach(l=>{ let ku,kn,ic,iname; const k=neoKoji(l.kojiNo);
       if(l.kind==='振込'){ const b=NEO_BANKIN(bank); ku='22';kn='振込';ic=b.ic;iname=b.in; }
@@ -5026,9 +5268,12 @@ function buildNeoCsv(){
   };
   // 単発の消込（土木）：実入金＝振込／差額＝相殺(傾向あり)or手数料
   results.filter(r=>r.status==='matched' && r.entry && r.entry.type==='土木' && !r.entry.settled).forEach(r=>{   // settled=回収残高0＝どっと原価に既に打ってある→NEO出力しない（二重防止）
-    const e=r.entry, diff=Math.max(0, planAmt(e)-r.d.amount);
+    const e=r.entry, _cf=confirmed[r.key]||{}, diff=(_cf.split||_cf.rest)?(r.fee||0):(_cf.part?0:Math.max(0, planAmt(e)-r.d.amount));   // 分けて入った分・一部だけの分は、差額を控除にしない
     const lines=[{kind:'振込',amt:r.d.amount,kojiNo:e.工事番号,kojiName:e.工事名}];
-    if(diff>0){ lines.push({kind:'手数料',amt:diff,kojiNo:e.工事番号,kojiName:e.工事名}); }   // 差額は既定で手数料。相殺かどうかは会社で決めつけない（「必ず相殺ではない」）＝相殺は通知書OCR/内訳入力で確定した分だけ
+    const kj=Array.isArray(r.koujo)?r.koujo.filter(x=>x&&x.amt>0):[]; let left=diff;
+    kj.forEach(x=>{ const a=Math.min(left,x.amt), k=(x.kind==='事務手数料')?'手数料':x.kind; if(a<=0) return; left-=a; if(NEO_DED[k]) lines.push({kind:k,amt:a,kojiNo:e.工事番号,kojiName:e.工事名}); else noKind[noKindAt.push(r.d.date)-1]=(e.請求先+'　'+x.kind+' ¥'+yen(a)); });
+    if(left>0){ if(left<=1100) lines.push({kind:'手数料',amt:left,kojiNo:e.工事番号,kojiName:e.工事名}); else noKind[noKindAt.push(r.d.date)-1]=(e.請求先+'　差額 ¥'+yen(left)+'（理由が未入力）'); }
+    // 差額は既定で手数料。相殺かどうかは会社で決めつけない（「必ず相殺ではない」）＝相殺は通知書OCR/内訳入力で確定した分だけ
     pushVoucher(e.請求先, r.d.date, r.d.bank, lines);
   });
   // まとめ払い（複数工事）：同一請求先で1伝票・工事ごとに振込＋控除行
@@ -5039,12 +5284,14 @@ function buildNeoCsv(){
     Object.keys(byP).forEach(payee=>{ const lines=[];
       byP[payee].forEach(e=>{ const eid=_eid(e), plan=planAmt(e), ded=(dist[eid]||0), act=plan-ded;
         lines.push({kind:'振込',amt:act,kojiNo:e.工事番号,kojiName:e.工事名});
-        if(ded>0){ const kd=kinds[eid]||'手数料'; lines.push({kind:kd,amt:ded,kojiNo:e.工事番号,kojiName:e.工事名}); } });   // 控除種類は内訳入力で確定した kinds を使う。未指定は既定で手数料（相殺と決めつけない）
+        (mc.dedBy[eid]||[]).forEach(l=>{ if(l.amt>0&&l.kind!==DED_REST) lines.push({kind:l.kind,amt:l.amt,kojiNo:e.工事番号,kojiName:e.工事名}); }); });   // 控除種類は内訳入力で確定した kinds を使う。未指定は既定で手数料（相殺と決めつけない）
       pushVoucher(payee, r.d.date, r.d.bank, lines);
     });
   });
+  if(dry) return {rows:out.slice(1),noKind:noKind,noKindAt:noKindAt};
   if(out.length<2){ alert('どっと原価に出せる消込（土木・消込済み）がありません。'); return; }
   dlSjis(out.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n', 'どっと原価_入金伝票_'+today()+'.csv');
+  if(noKind.length) alert('次の差額は、CSVに入れていません（入金額だけ出しました）。どっと原価で直接入れるか、消込の一覧で理由を選んで出し直してください：\n\n・'+noKind.join('\n・'));
   if(missing.size){ alert('⚠️ 請求先コードが未登録の会社があります（このままだとコード空欄でどっと原価に取り込めません）：\n\n・'+[...missing].join('\n・')+'\n\nどっと原価から請求先マスタを出せれば一括登録できます。'); }
 }
 if($('outNeo')) $('outNeo').addEventListener('click', buildNeoCsv);
@@ -5109,7 +5356,7 @@ function loadDemo(){
   confirmed[depKey(dps[3])]={payee:'山田建設㈱',type:'土木',row:14,code:null,dept:'土木',工事番号:'12360-01',工事名:'△△護岸工事',fee:0};     // 不足
   confirmed[depKey(dps[4])]={payee:'丸西工業㈱',type:'土木',row:16,code:null,dept:'土木',工事番号:'12388-01',工事名:'○○下水道工事',fee:660}; // 手数料差
   confirmed[depKey(dps[11])]={payee:'ゼロ予定㈱',type:'土木',row:32,code:null,dept:'土木',工事番号:'12700-01',工事名:'追加変更 未確定工事',fee:0}; // 予定0→過入金
-  splitConfirm={}; ignoreSet=new Set(); noAutoSet=new Set(); denbaiSet=new Set(); ignoreNames=new Map(); holdSet=new Map(); prevSet=new Map();
+  splitConfirm={}; ignoreSet=new Set(); noAutoSet=new Set(); denbaiSet=new Set(); ignoreNames=new Map(); holdSet=new Map(); prevSet=new Map(); closedM={};
   setGasState('off'); const gs=$('gasState'); if(gs) gs.textContent='サンプル';
   renderBankFiles(); renderPlanFiles(); renderMaster(); runMatch();
   const host=document.querySelector('main');
@@ -5134,6 +5381,7 @@ else {
   Object.keys(master).forEach(k=>{ if(typeof master[k]==='string') master[k]=[master[k]]; if(!Array.isArray(master[k])) master[k]=[]; });  // 旧形式(文字列)→配列に移行
   try{ confirmed=JSON.parse(localStorage.getItem(MCONF)||'{}')||{}; }catch(e){ confirmed={}; }
   try{ splitConfirm=JSON.parse(localStorage.getItem(MSPLIT)||'{}')||{}; }catch(e){ splitConfirm={}; }
+  try{ nameCk=JSON.parse(localStorage.getItem(MNAMECK)||'{}')||{}; }catch(e){ nameCk={}; }
   try{ multiConfirm=JSON.parse(localStorage.getItem(MMULTI)||'{}')||{}; }catch(e){ multiConfirm={}; }
   seedTokui();   // 内蔵マスタ（518社）を土台に＝どのPCでも同じ結果。取り込んだ追加分があれば上に重ねる
   try{ const tj=JSON.parse(localStorage.getItem(MTOKUI)||'null'); if(tj&&Array.isArray(tj.master)) mergeTokui(tj.master, null); }catch(e){}
@@ -5244,7 +5492,7 @@ function renderHome(){
     $('h4NowH').textContent=ml+'分の予定表を入れる'; $('h4NowD').textContent='入れた月だけが、この月のホームに出ます'; btn.textContent='予定表を選ぶ ›'; act='plan'; }
   else if(nRv){ $('h4H1').textContent=ml+'分は、あと'+nRv+'件で締められます'; $('h4Sub').textContent='入金'+S.auto+'件は消し込み済み。残りは要確認の'+nRv+'件です。';
     const c={}; S.rv.forEach(r=>{ const g=reviewGroup(r); c[g.k]=(c[g.k]||0)+1; }); if(S.sp.length) c.split=S.sp.length;
-    const L={split:'分けて振り込まれた入金',sure:'ほぼ確定',multi:'候補が複数',unknown:'名義が分からない',matome:'まとめ払い・一本の振込',excl:'対象外っぽい'};
+    const L={split:'分けて振り込まれた入金',sure:'ほぼ確定',ded:'少し引かれている',noinv:'合う請求が見つからない',multi:'候補が複数',unknown:'名義が分からない',matome:'まとめ払い・一本の振込',excl:'対象外っぽい'};
     $('h4NowH').innerHTML='要確認 <span class="h4num">'+nRv+'</span>件を片づける';
     $('h4NowD').textContent=Object.keys(L).filter(k=>c[k]).map(k=>L[k]+' '+c[k]+'件').join(' ・ ');
     btn.textContent='片づける ›'; act='review'; }
@@ -5323,8 +5571,8 @@ function renderStatusBar(){ const b=$('h4sb'); if(!b) return;
   const sn=h4Snaps(), n=sn.reduce((a,s)=>a+(s.entries||[]).length,0);
   const rv=h4Review().length+h4Splits().length, auto=(results||[]).filter(r=>isDone(r)&&resultDepts(r).some(h4InBu)).length;
   const gs=$('gasState'); const share=gs?gs.textContent.replace(/[🟢⚪⚠]/g,'').trim():'';
-  b.innerHTML='<span class="bu">'+h4Bu+'</span><span>'+(h4M+1)+'月分</span><span class="hide-sp">銀行 <b>'+dep+'</b> 件</span><span class="hide-sp">予定 <b>'+n+'</b> '+(h4Bu==='土木'?'工事':'件')+'</span><span>自動で消込 <b>'+auto+'</b></span><span class="'+(rv?'w':'')+'">要確認 <b>'+rv+'</b></span>'
-    +'<span class="r"><span>共有：'+esc(share||'—')+'</span><span>2026-12-16版（改善9）</span></span>'; }
+  b.innerHTML='<span class="bu">'+h4Bu+'</span><span>'+(h4M+1)+'月分</span><span class="hide-sp">銀行 <b>'+dep+'</b> 件</span><span class="hide-sp">予定 <b>'+n+'</b> '+(h4Bu==='土木'?'工事':'件')+'</span><span>自動で消込 <b>'+auto+'</b></span><span class="'+(rv?'w':'')+'">残り <b>'+rv+'</b></span>'
+    +'<span class="r"><span>共有：'+esc(share||'—')+'</span><span>2026-12-16版（改善13）</span></span>'; }
 /* ホームの背景を下の帯の上まで伸ばす（画面が縦に長くても白く余らない） */
 function fitHome(){ const p=$('pane-home'); if(!p||!p.classList.contains('on')) return; p.style.minHeight='';
   const L=$('h4Late'); const lis=L?[...L.children]:[]; lis.forEach((li,i)=>{ li.style.display=i<3?'':'none'; });   // まず3件
@@ -5411,6 +5659,89 @@ const _h4RPF=renderPlanFiles; renderPlanFiles=function(){ const r=_h4RPF.apply(t
 document.querySelectorAll('.maintabs .mtab[data-pane="home"]').forEach(t=>t.addEventListener('click',()=>{ try{ renderHome(); }catch(e){} }));
 try{ setInterval(function(){ try{ renderStatusBar(); }catch(e){} },3000); }catch(e){}
 try{ const dd=h4DefaultYM(); h4Y=dd.y; h4M=dd.m; h4ApplyScope(true); }catch(e){ console.error('home init',e); try{ renderHome(); }catch(_){} }
+/* ===================== （改善13 2026-12-16）消込の作業画面 =====================
+   左＝残りの入金、右＝選んだ1件。終わると次の1件へ進む。最後に月ごとに合わせて締める。
+   照合と確定の中身は今までのまま。表の行をそのまま右側に1件だけ出している */
+let wlKey='', wlIdx=0, wlTop=0, wlYm='', wlView='work';
+function wlHand(r){ const m=multiConfirm[r.key]; if(isMulti(r)) return !!(m&&m.done&&!m.auto); return isShared(r)||(!!confirmed[r.key]&&!r.auto); }   // 人が押して決めたか
+function wlClean(root){ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ const t=n.nodeValue.replace(/[\u{1F300}-\u{1FAFF}\u{2705}\u{274C}\u{2753}\u{26A0}\u{2699}\u{FE0F}]+\s*/gu,''); if(t!==n.nodeValue) n.nodeValue=t; } }
+function wlShow(v){ wlView=v; document.querySelectorAll('#pane-shokomi .wlnav button').forEach(b=>{ const on=b.dataset.wl===v; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
+  [['work','wlWork'],['claims','tabCollect'],['close','wlClose']].forEach(x=>$(x[1]).classList.toggle('on',x[0]===v)); if(v==='close') wlCloseDraw(); }
+function wlTab(t){ resTab=t; document.querySelectorAll('#resTabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t)); wlShow('work'); render(); }
+function wlHint(r){ const b=bestCand(r); if(r.dedc) return r.dedc[0].part?'一部だけの入金かも':'差 ¥'+yen(r.dedc[0].gap); if(isShared(r)) return '部門またぎ'; if(isMulti(r)) return 'まとめ払い'; if(looksExcluded(r)) return '対象外かも';
+  if(b) return b.near?'差 ¥'+yen(planAmt(b.e)-r.d.amount):'金額ぴったり'; return {noinv:'合う請求なし',multi:'候補が複数',matome:'まとめ払い'}[reviewGroup(r).k]||'相手が不明'; }
+function wlItem(k,name,amt,d,h){ return '<button type="button" class="wlitem'+(k===wlKey?' on':'')+'" data-wlk="'+esc(k)+'"'+(k===wlKey?' aria-current="true"':'')+'><span class="n">'+esc(name)+'</span><span class="a">¥'+yen(amt)+'</span><span class="d">'+esc(d)+'</span><span class="h">'+esc(h)+'</span></button>'; }
+/* render() の最後に呼ばれる。list＝今の表に出ている入金（並び順どおり） */
+function wlDraw(list){
+  const body=$('resBody'); body.classList.remove('wlmd'); wlClean(body); $('wlN').textContent=String(h4Review().length+h4Splits().length); if(wlView==='close') wlCloseDraw();
+  if(resTab!=='review'||!results.length) return;
+  const sp=_splitLast.map((c,i)=>({k:'sp:'+c.gk,c:c,i:i})), keys=sp.map(x=>x.k).concat(list.map(r=>r.key));
+  if(!keys.length){ body.innerHTML='<div class="wldone"><h3>残りはありません</h3><p>すべての入金の行き先が決まりました。</p><button type="button" class="wlgo" data-wlgo="close">合わせて締める</button></div>'; return; }
+  let i=keys.indexOf(wlKey); if(i<0){ i=Math.min(wlIdx,keys.length-1); body.classList.remove('wlopen'); } wlKey=keys[i]; wlIdx=i;
+  // 左
+  let h='', grp=''; if(sp.length){ h+='<h4>何回かに分けて入った入金</h4>'; sp.forEach(x=>{ const c=x.c.combos[0]; h+=wlItem(x.k,c.members[0].d.name,c.sum,c.members.length+'本の合計','請求とぴったり'); }); }
+  list.forEach(r=>{ const g=reviewGroup(r).label.replace(/^[^\p{L}]+/u,''); if(g!==grp){ grp=g; h+='<h4>'+esc(g)+'</h4>'; } h+=wlItem(r.key,r.d.name,r.d.amount,normDate(r.d.date).slice(5)+'　'+r.d.bank,wlHint(r)); });
+  const ex=list.filter(r=>looksExcluded(r)).length; if(ex) h+='<div class="wlbulk"><button type="button" class="wlsub" id="rvExc">対象外らしい '+ex+'件をまとめて外す</button></div>';
+  // 右
+  const L=document.createElement('div'); L.className='wllist'; L.innerHTML=h;
+  const Rt=document.createElement('div'); Rt.className='wlright'; const tw=body.querySelector(':scope > .twrap'), sw=body.querySelector(':scope > .spwrap');
+  const s=sp.find(x=>x.k===wlKey), r=s?null:list[i-sp.length];
+  const back='<button type="button" class="wlsub wlback" data-wlback>一覧へ戻る</button>';
+  if(s){ const c=s.c.combos[0]; Rt.innerHTML=back+'<div class="wlhead"><span class="w">'+esc(c.members[0].d.name)+'</span><span class="y">¥'+yen(c.sum)+'</span><span class="m">'+c.members.length+'本の入金を足すと、請求1件とぴったりです</span></div>';
+    if(sw){ const hd=sw.querySelector('.sphd'); if(hd) hd.remove(); sw.querySelectorAll('.spcard').forEach(x=>{ const g=x.querySelector('[data-splitgo]'); if(g&&+g.dataset.splitgo.split('|')[0]===s.i) x.classList.add('wlsel'); }); Rt.appendChild(sw); } }
+  else { Rt.innerHTML=back+'<div class="wlhead"><span class="w">'+esc(r.d.name)+'</span><span class="y">¥'+yen(r.d.amount)+'</span><span class="m">'+esc(normDate(r.d.date))+'　'+esc(r.d.bank)+'　'+esc(r.reason||'')+'</span></div>';
+    if(tw){ let n=-1, cur=null; [...tw.querySelector('tbody').children].forEach(tr=>{ if(tr.classList.contains('grphead')) return; if(!tr.classList.contains('detail')) n++; if(n===i-sp.length){ tr.classList.add('wlsel'); if(!tr.classList.contains('detail')) cur=tr; } });
+      const ai=cur&&cur.querySelector('[data-aiprev]'); if(ai) Rt.querySelector('.wlhead').appendChild(ai); Rt.appendChild(tw); const ma=cur&&cur.querySelector('.moreact'); if(ma) ma.open=true;
+      [['[data-prevbtn]','前の月の請求に付ける'],['[data-ign]','この入金だけ対象外'],['[data-ignlearn]','この名前は今後も対象外']].forEach(x=>{ const b=cur&&cur.querySelector(x[0]); if(b) b.textContent=x[1]; }); } }
+  body.querySelectorAll(':scope > *').forEach(x=>x.remove()); body.classList.add('wlmd'); body.appendChild(L); body.appendChild(Rt); L.scrollTop=wlTop;
+  const on=L.querySelector('.wlitem.on'); if(on&&(on.offsetTop<L.scrollTop||on.offsetTop+on.offsetHeight>L.scrollTop+L.clientHeight)) L.scrollTop=Math.max(0,on.offsetTop-60);
+  L.addEventListener('scroll',()=>{ wlTop=L.scrollTop; },{passive:true});
+}
+$('resBody').addEventListener('click',e=>{ const it=e.target.closest('[data-wlk]'); if(it){ wlKey=it.dataset.wlk; $('resBody').classList.add('wlopen'); render(); const a=document.querySelector('.wlitem.on'); if(a&&a.offsetParent) a.focus({preventScroll:true}); return; }
+  if(e.target.closest('[data-wlback]')){ $('resBody').classList.remove('wlopen'); return; } const g=e.target.closest('[data-wlgo]'); if(g) wlShow(g.dataset.wlgo); });
+$('resBody').addEventListener('keydown',e=>{ if(!e.target.closest('.wlitem')||(e.key!=='ArrowDown'&&e.key!=='ArrowUp')) return; e.preventDefault(); const a=[...document.querySelectorAll('.wlitem')], j=a.findIndex(x=>x.dataset.wlk===wlKey)+(e.key==='ArrowDown'?1:-1); if(a[j]) a[j].click(); });
+/* ---- 合わせて締める ---- */
+function wlYmOf(r){ return normDate(r.d.date).replace(/\D/g,'').slice(0,6); }
+function wlKeyOf(ym){ return h4Bu+'|'+ym; }
+function wlYmL(ym){ return (+ym.slice(0,4))+'年'+(+ym.slice(4))+'月'; }
+function wlSum(ym){ const all=results.filter(r=>wlYmOf(r)===ym), o={all:all,done:[],ign:[],orp:[],held:[],rest:[],other:[]};
+  all.forEach(r=>{ (!inDept(r)?o.other:isDone(r)?o.done:r.status==='ignored'?o.ign:r.status==='held'?o.held:isOrphan(r)?o.orp:o.rest).push(r); });
+  o.amt=k=>o[k].reduce((a,r)=>a+r.d.amount,0); o.sig=['done','ign','orp','held','rest','other'].map(k=>o[k].length+':'+o.amt(k)).join('/'); return o; }
+function wlIsClosed(r){ const ym=wlYmOf(r), ds=resultDepts(r); return Object.keys(H4_DEPTS).some(b=>closedM[b+'|'+ym]&&(ds.some(d=>H4_DEPTS[b].indexOf(d)>=0)||(!ds.length&&b===h4Bu))); }
+function wlChecks(ym,S){ const c=[], y=+ym.slice(0,4), m=+ym.slice(4), add=(s,t,d,go)=>c.push({s:s,t:t,d:d||'',go:go||''});
+  add(S.rest.length?'ng':'ok',S.rest.length?'行き先が決まっていない入金が '+S.rest.length+'件あります':'行き先が決まっていない入金はありません','',S.rest.length?'review':'');
+  const gaps=bankGaps(new Date(y,m-1,1),new Date(y,m,0)); add(gaps.length?'wn':'ok',gaps.length?'銀行の明細が入っていない日があります':'銀行の明細は、平日がすべて入っています',gaps.map(g=>g.label+' '+g.spans.map(s=>_md(s[0])+(+s[0]===+s[1]?'':'〜'+_md(s[1]))).join('、')).join('／'));
+  const kn=S.orp.filter(knownPayee); if(kn.length) add('wn','相手は分かるのに、予定表に請求がない入金が '+kn.length+'件あります',kn.slice(0,5).map(r=>r.d.name+' ¥'+yen(r.d.amount)).join('、')+(kn.length>5?' ほか':'')+(Object.keys(H4_DEPTS).some(b=>b!==h4Bu&&!planSnaps.some(s=>H4_DEPTS[b].indexOf(s.dept)>=0))?'。もう一方の部の予定表を入れると、その部の分は減ります':''),'orphan');
+  if(S.held.length) add('wn','保留のままの入金が '+S.held.length+'件あります','締めたあとも、保留に残ります。','held');
+  if(h4Bu==='土木'){ const N=buildNeoCsv(true), csv=N.rows.filter(v=>normDate(v[1]).replace(/\D/g,'').slice(0,6)===ym&&v[11]==='振込').reduce((a,v)=>a+(+v[12]),0); let want=0, had=0, prev=0;
+    S.done.forEach(r=>{ if(r.status==='matched'){ if(!r.entry||r.entry.type!=='土木') return; if(r.entry.settled) had+=r.d.amount; want+=r.d.amount; return; } if(!isMulti(r)) return; const mc=multiConfirm[r.key], es=entriesByEids(mc.combo), dist=multiDistDed(mc); if(!es.some(e=>e.type==='土木')) return; want+=r.d.amount; prev+=Math.max(0,mc.prev||0); es.forEach(e=>{ if(e.type!=='土木'||e.settled) had+=planAmt(e)-(dist[_eid(e)]||0); }); });
+    const ok=csv+had+prev===want; add(ok?'ok':'ng',ok?'どっと原価に渡す金額と、消し込んだ入金が合っています':'どっと原価に渡す金額と、消し込んだ入金が合いません','渡す ¥'+yen(csv)+(had?' ＋ 入力済み ¥'+yen(had):'')+(prev?' ＋ 前月分 ¥'+yen(prev):'')+' ／ 消し込んだ入金 ¥'+yen(want),ok?'':'matched');
+    const nk=N.noKind.filter((x,i)=>normDate(N.noKindAt[i]).replace(/\D/g,'').slice(0,6)===ym); if(nk.length) add('wn','差額の理由が入っていないものが '+nk.length+'件あります','どっと原価のCSVには、入金額だけが入ります。'+nk.slice(0,4).join('／'),'matched'); }
+  return c; }
+function wlCloseDraw(){ const box=$('wlClose'); const yms=[...new Set(results.map(wlYmOf))].filter(x=>x.length===6).sort(); if(!yms.length){ box.innerHTML='<div class="wldone"><h3>まだ入金がありません</h3><p>銀行の明細と予定表を取り込むと、ここで合計を合わせられます。</p></div>'; return; }
+  if(yms.indexOf(wlYm)<0) wlYm=yms.find(y=>!closedM[wlKeyOf(y)])||yms[yms.length-1];
+  const S=wlSum(wlYm), c=closedM[wlKeyOf(wlYm)], ck=wlChecks(wlYm,S), ng=ck.some(x=>x.s==='ng'), L=wlYmL(wlYm);
+  const row=(t,k,n)=>'<tr><td>'+t+(n?' <span class="mut">'+n+'</span>':'')+'</td><td class="r">'+S[k].length+'件</td><td class="r">¥'+yen(S.amt(k))+'</td></tr>';
+  const pay=r=>r.entry?fmtEntry(r.entry):(isMulti(r)?entriesByEids((multiConfirm[r.key]||{}).combo||[]).map(e=>fmtEntry(e)).join(' ＋ '):payeesOf(r).join('／'));
+  const lst=(t,a,f)=>a.length?'<details><summary>'+t+' '+a.length+'件を見る</summary><table><thead><tr><th>日付</th><th>入金</th><th class="r">金額</th>'+(f?'<th>消し込んだ請求</th>':'')+'</tr></thead><tbody>'+a.slice().sort((x,y)=>normDate(x.d.date)<normDate(y.d.date)?-1:1).map(r=>'<tr><td>'+esc(normDate(r.d.date).slice(5))+'</td><td>'+esc(r.d.name)+'</td><td class="r">¥'+yen(r.d.amount)+'</td>'+(f?'<td>'+esc(f(r))+'</td>':'')+'</tr>').join('')+'</tbody></table></details>':'';
+  let h='<div class="in"><div class="top"><h2>'+esc(h4Bu)+'　入金を合わせて締める</h2><select id="wlYmSel" aria-label="入金の月">'+yms.slice().reverse().map(y=>'<option value="'+y+'"'+(y===wlYm?' selected':'')+'>'+wlYmL(y)+'に入った分'+(closedM[wlKeyOf(y)]?'（締め済み）':'')+'</option>').join('')+'</select></div>';
+  if(c) h+='<div class="shut">'+L+'は締めてあります<small>'+esc(_fmtAt(c.at))+' に締めました。直すときは「締めを外す」を押します。</small>'+(c.sig!==S.sig?'<small class="chg">締めたあとに中身が変わっています。下の件数と金額を見直してください。</small>':'')+'</div>';
+  h+='<table class="sum"><tbody>'+row('請求に消し込んだ','done')+row('対象外にした','ign','税金・資金の移動など')+row('予定表に請求がない','orp')+(S.held.length?row('保留','held'):'')+(S.other.length?row('ほかの部の入金','other'):'')+row('行き先が決まっていない','rest')+'<tr class="t"><td>銀行の入金 合計</td><td class="r">'+S.all.length+'件</td><td class="r">¥'+yen(S.amt('all'))+'</td></tr></tbody></table>';
+  h+='<h3>締める前の確認</h3><ul class="ck">'+ck.map(x=>'<li class="'+x.s+'"><span class="s">'+({ok:'よし',wn:'見る',ng:'まだ'})[x.s]+'</span><span>'+esc(x.t)+(x.d?'<small>'+esc(x.d)+'</small>':'')+'</span>'+(x.go?'<button type="button" class="wlsub" data-wltab="'+x.go+'">開く</button>':'')+'</li>').join('')+'</ul>';
+  h+=lst('自動で消し込んだ',S.done.filter(r=>!wlHand(r)),pay)+lst('手で消し込んだ',S.done.filter(wlHand),pay)+lst('予定表に請求がない',S.orp);
+  h+='<div class="end">'+(c?'<button type="button" class="wlgo" data-wlout>出力へ進む</button><button type="button" class="wlsub" data-wlopen>締めを外す</button>':'<button type="button" class="wlgo" data-wlclose'+(ng?' disabled':'')+'>'+L+'を締める</button><span class="muted">'+(ng?'「まだ」が無くなると締められます':'締めると、この月の消し込みは変えられなくなります（外せます）')+'</span>')+'</div></div>';
+  const op=[...box.querySelectorAll('details')].map(d=>d.open); box.innerHTML=h; box.querySelectorAll('details').forEach((d,i)=>{ if(op[i]) d.open=true; }); }
+$('wlClose').addEventListener('change',e=>{ if(e.target.id==='wlYmSel'){ wlYm=e.target.value; $('wlClose').innerHTML=''; wlCloseDraw(); } });
+$('wlClose').addEventListener('click',e=>{ const t=e.target.closest('[data-wltab]'); if(t){ wlTab(t.dataset.wltab); return; } if(e.target.closest('[data-wlout]')){ h4Go('shutsuryoku'); return; }
+  if(e.target.closest('[data-wlclose]')){ const S=wlSum(wlYm), w=wlChecks(wlYm,S).filter(x=>x.s==='wn'); if(S.rest.length) return; if(w.length&&!confirm('まだ見るところがあります。このまま締めますか？\n\n'+w.map(x=>'・'+x.t).join('\n'))) return;
+    closedM[wlKeyOf(wlYm)]={at:Date.now(),sig:S.sig,n:S.all.length,sum:S.amt('all')}; saveClosed(); wlCloseDraw(); toast(wlYmL(wlYm)+'を締めました'); return; }
+  if(e.target.closest('[data-wlopen]')){ if(!confirm(wlYmL(wlYm)+'の締めを外しますか？\nまた直せるようになります。')) return; delete closedM[wlKeyOf(wlYm)]; saveClosed(); wlCloseDraw(); } });
+/* 締めた月の消し込みは変えさせない（先に「締めを外す」） */
+function wlLocked(r){ if(!r||!wlIsClosed(r)) return false; alert(wlYmL(wlYmOf(r))+'は締めてあります。\n直すときは「合わせて締める」で、締めを外してください。'); return true; }
+$('resBody').addEventListener('click',e=>{ const b=e.target.closest('button,[data-pickeid]'); if(!b||b.matches('[data-wlk],[data-wlback],[data-wlgo],[data-aiprev]')) return; const k=['un','mundo','res','holdgo','holdback','ign','ignlearn','di','pdi','mpi','fix','hold','mset','prevbtn','mgo'].find(x=>b.dataset[x]!==undefined&&/^\d+$/.test(b.dataset[x])), t=b.closest('tr.detail');
+  const r=k?results[+b.dataset[k]]:(t?results[+t.dataset.detail]:null); if(r&&wlLocked(r)){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
+document.querySelector('#pane-shokomi .wlnav').addEventListener('click',e=>{ const b=e.target.closest('[data-wl]'); if(b) wlShow(b.dataset.wl); });
+$('wlWork').appendChild($('stepMatch')); wlClean($('pane-shokomi')); window.__wlOn=true; wlShow('work'); try{ render(); }catch(e){ console.error(e); }
 })();
 /* ？使い方 パネル開閉 */
 (function(){
@@ -5433,7 +5764,7 @@ try{ const dd=h4DefaultYM(); h4Y=dd.y; h4M=dd.m; h4ApplyScope(true); }catch(e){ 
   <div class="hp-body">
     <div class="hp-step"><div class="hp-n">1</div><div class="hp-t"><b>取り込む</b><br>「銀行の入金明細」と「予定表（売掛）」のファイルをそれぞれ取り込みます。両方そろうと自動で照合します。<span class="hp-mut">CSV／Excelどちらでも可。</span></div></div>
     <div class="hp-step"><div class="hp-n">2</div><div class="hp-t"><b>一覧で確認</b><br>予定表の一覧に、入金が来たものは <b>済</b>、来ていないものは <b>未入金</b> と出ます。<span class="hp-mut">未入金の「？」を押すと、なぜ来ていないかの説明が出ます。</span></div></div>
-    <div class="hp-step"><div class="hp-n">3</div><div class="hp-t"><b>要確認を処理</b><br>自動で当たらなかった入金は「要確認」に入ります。相手（請求先／工事）を選んで<b>確定</b>すると消し込めます。<span class="hp-mut">候補が出ないときは、プルダウンから検索して選べます。</span></div></div>
+    <div class="hp-step"><div class="hp-n">3</div><div class="hp-t"><b>残りの入金を消し込む</b><br>「消込」を開くと、左に残りの入金、右に候補が出ます。ボタンを押すと消し込まれ、次の入金へ進みます。<span class="hp-mut">終わったら「合わせて締める」で合計を確かめて、月を締めます。</span></div></div>
     <div class="hp-step"><div class="hp-n">4</div><div class="hp-t"><b>控除・一部入金・保留</b><br>手数料や安全協力費などの控除があるときは、各工事に内訳金額を入力。半分だけの入金は<b>電債</b>チェックや<b>保留</b>で処理します。<span class="hp-mut">保留は一覧にも「🕒保留」と差額つきで表示されます。</span></div></div>
     <div class="hp-tip">💡 <b>みんなで共有</b>がオンなら、名義の紐づけや処理結果が自動で全員に反映されます。1人が登録すれば次回から全員の画面で消し込めます。</div>
   </div>
