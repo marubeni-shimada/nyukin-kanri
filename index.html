@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>入金消込ツール</title>
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
+<script>/* 共有データの読み込みだけ先に始める（受け取るのは gasCall） */ try{ window.__early=fetch('https://script.google.com/macros/s/AKfycbyQNsc3cvrgle_ruuNLd6knrJ0l6vAU-ImTpAYEsIyOLdzPoLgF0wj0SgTZMGdFD3Tz/exec',{method:'POST',body:JSON.stringify({action:'load',pw:localStorage.getItem('nyukin_pass')||''})}); window.__early.catch(function(){}); window.__earlyUrl='https://script.google.com/macros/s/AKfycbyQNsc3cvrgle_ruuNLd6knrJ0l6vAU-ImTpAYEsIyOLdzPoLgF0wj0SgTZMGdFD3Tz/exec'; }catch(e){}</script>
 <style>
   :root{
     --paper:#f6f7f9; --panel:#ffffff; --ink:#16202e; --ink2:#3d4a5c; --muted:#6b7686; --muted2:#a7afbc;
@@ -1033,7 +1035,7 @@ body{padding-bottom:30px}
 <body>
 <header class="h4tb">
   <div class="h4tb-in">
-    <div class="h4logo"><i></i>入金消込 <span class="h4ver">2026-12-16版（改善8）</span></div>
+    <div class="h4logo"><i></i>入金消込 <span class="h4ver">2026-12-16版（改善9）</span></div>
     <div class="h4mon"><button id="h4Prev" aria-label="前の月">‹</button><div class="h4ml"><b id="h4MText">—</b><span class="h4mb" id="h4MBadge">今月</span></div><button id="h4Next" aria-label="次の月">›</button></div>
     <span class="h4sp"></span>
     <button class="h4help" id="helpBtn">？ 使い方</button>
@@ -1752,7 +1754,12 @@ function _tokuiFallback(b){
   if(bb.length>=3){ const hB=tokuiMaster.filter(m=>_bodyK(_lgK(m.kana))===bb); const kB=[...new Set(hB.map(h=>h.kanji))]; if(kB.length===1 && !_ambiguousTokui(hB[0].kana)) return hB; }
   return null;
 }
-function resolveByTokui(name){   // 銀行名義→得意先マスタ→請求先(漢字)。予定表に在るものを優先。無ければ[]
+/* （改善9）同じ名義は一度だけ探して覚える。得意先マスタか予定表が変わったら忘れる */
+let _rbt=new Map(), _rbtM=null, _rbtN=-1, _rbtS=null;
+function resolveByTokui(name){ const s=inPlanSet();
+  if(_rbtM!==tokuiMaster||_rbtN!==tokuiMaster.length||_rbtS!==s){ _rbt=new Map(); _rbtM=tokuiMaster; _rbtN=tokuiMaster.length; _rbtS=s; }
+  const k=String(name||''); let v=_rbt.get(k); if(!v){ v=_resolveByTokui(k); _rbt.set(k,v); } return v.slice(); }
+function _resolveByTokui(name){   // 銀行名義→得意先マスタ→請求先(漢字)。予定表に在るものを優先。無ければ[]
   if(!tokuiMaster.length) return [];
   const b=normKana(name); if(b.length<3) return [];
   let hits=tokuiMaster.filter(m=>m.kana===b);
@@ -4585,7 +4592,9 @@ let gasPass=(function(){ try{ return localStorage.getItem('nyukin_pass')||''; }c
 function homeReady(){ setTimeout(()=>{ const p=$('pane-home'); if(!p||!p.classList.contains('h4wait')) return; p.classList.remove('h4wait'); p.removeAttribute('aria-busy'); try{ _h4Anim=true; if(!h4Moved){ const d=h4DefaultYM(); h4Y=d.y; h4M=d.m; } h4ApplyScope(true); }catch(e){} },80); }   // ホームの読み込み中を消す
 let gasReady=false;   // 一度でも共有データを読めたか。読めていないうちは送らない（空の中身で上書きしないため）
 async function gasCall(action,extra){
-  const res=await fetch(GAS_URL,{method:'POST',body:JSON.stringify(Object.assign({action:action,pw:gasPass},extra||{}))});
+  let res=null; const early=window.__early; window.__early=null;
+  if(action==='load' && early && window.__earlyUrl===GAS_URL){ try{ res=await early; }catch(_){ res=null; } }
+  if(!res) res=await fetch(GAS_URL,{method:'POST',body:JSON.stringify(Object.assign({action:action,pw:gasPass},extra||{}))});
   let d; try{ d=await res.json(); }catch(_){ throw new Error('共有データの返事が読めませんでした'); }
   if(!d||!d.ok){ const e=new Error((d&&d.error)||({pass:'合言葉が違います',setup:'GASに合言葉が設定されていません',busy:'ほかの人が保存中です'})[d&&d.code]||'共有データとつながりませんでした'); e.code=d&&d.code; e.status=d&&d.status; throw e; }
   return d;
@@ -4642,7 +4651,7 @@ function mergeShared(d){
     const _have=new Set(planSnaps.map(s=>s.dept+'|'+(s.periodKey||s.name||'')));
     let _added=0;
     const _addIfNew=(sn)=>{ if(!sn||!sn.entries||!sn.entries.length)return; const k=(sn.dept||'土木')+'|'+(sn.periodKey||sn.name||''); if(_have.has(k))return; _have.add(k);
-      addSnap({dept:sn.dept||'土木', name:sn.name||('（中央共有）'+(sn.dept||'予定表')), entries:sn.entries, importedAt:sn.importedAt||'', periodKey:sn.periodKey||'', periodLabel:sn.periodLabel||''}); _added++; };
+      addSnap({dept:sn.dept||'土木', name:sn.name||('（中央共有）'+(sn.dept||'予定表')), entries:sn.entries, importedAt:sn.importedAt||'', periodKey:sn.periodKey||'', periodLabel:sn.periodLabel||'', closeTags:sn.closeTags||[], closeTag:sn.closeTag||'', periodRange:sn.periodRange||''}); _added++; };
     if(Array.isArray(d.plan.snaps)) d.plan.snaps.forEach(_addIfNew);            // v2.1新形式＝全月スナップ配列
     else {                                                                      // 旧形式（doboku/yayoi）も互換で受け入れ
       if(d.plan.doboku) _addIfNew({dept:'土木', name:d.plan.doboku.name, entries:d.plan.doboku.entries});
@@ -4656,8 +4665,12 @@ function planShare(){ bankFiles.forEach(b=>{ if(b.bank!=='共有') addCov(covOf(
   doboku: planDoboku?{name:planDoboku.name,entries:planDoboku.entries}:null, yayoi: planYayoi.map(p=>({name:p.name,dept:p.dept,entries:p.entries})) }; }   // doboku/yayoi は旧GAS互換で残置
 function hasPlanData(){ return planSnaps.some(s=>s.entries&&s.entries.length) || !!((planDoboku&&planDoboku.entries&&planDoboku.entries.length)||planYayoi.some(p=>p.entries&&p.entries.length)); }
 function sharedBody(){ const o={master:master,bank:leanDeposits(),confirmed:confirmed,split:splitConfirm,multi:multiConfirm}; if(denbaiSet.size) o.denbai=[...denbaiSet]; if(prevSet.size) o.prevs=[...prevSet.entries()]; if(hasPlanData()) o.plan=planShare(); const tx=tokuiExtras(); if(tx.length) o.tokui=tx; if(AI_LOG.length) o.ailog=AI_LOG; return JSON.stringify(o); }  // 予定表があるときだけ共有／得意先マスタは内蔵との差分だけ共有／AI読取履歴も共有（全PCで同じ結果）
+let _sharedSig='';   // 共有にある中身のしるし。同じなら送らない
+function sharedSig(o){ const c=v=>Array.isArray(v)?'['+v.map(c).join(',')+']':(v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+c(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v));
+  const e=x=>(x==null||(typeof x==='object'&&!Object.keys(x).length))?'':c(x), m={}; Object.keys(o.master||{}).forEach(k=>{ m[k]=(o.master[k]||[]).slice().sort(); });
+  return [e(m),(o.bank||[]).map(b=>b.key).sort().join('\n'),e(o.confirmed),e(o.split),e(o.multi),e(o.plan),e(o.tokui),e(o.ailog),e((o.prevs||[]).slice().sort()),e((o.denbai||[]).slice().sort())].join('\u0001'); }
 async function pushShared(){ if(!GAS_URL) return; if(!gasReady){ setGasState('err'); return; } setGasState('loading');
-  try{ await gasCall('save',{data:JSON.parse(sharedBody())}); setGasState('on'); if($('masterInfo')) $('masterInfo').textContent='中央へ保存：名義 '+Object.keys(master).length+' ／ 入金 '+leanDeposits().length+'件'; }
+  try{ const body=JSON.parse(sharedBody()), sig=sharedSig(body); if(sig!==_sharedSig){ await gasCall('save',{data:body}); _sharedSig=sig; } setGasState('on'); if($('masterInfo')) $('masterInfo').textContent='中央へ保存：名義 '+Object.keys(master).length+' ／ 入金 '+leanDeposits().length+'件'; }
   catch(e){ if(e.code==='pass') passWrong(); else if(e.code==='busy'){ setGasState('loading'); scheduleSync(3000); } else setGasState('err'); }
 }
 let _syncT=null;
@@ -4668,7 +4681,7 @@ async function connectGas(manual,fromAsk){   // つながれば true、だめな
   if(!GAS_URL){ setGasState('off'); homeReady(); return '共有先がありません'; }
   setGasState('loading');
   try{
-    const d=await gasCall('load'); mergeShared(d.data||{}); gasReady=true;
+    const d=await gasCall('load'); try{ _sharedSig=sharedSig(d.data||{}); }catch(_){ _sharedSig=''; } mergeShared(d.data||{}); gasReady=true;
     saveMasterLocal(); saveBank(); saveConfirmed(); saveSplit(); saveMulti(); savePlan();
     renderMaster(); renderBankFiles(); renderPlanFiles(); render(); autoMatch(); homeReady();
     await pushShared(); return true;
@@ -5311,7 +5324,7 @@ function renderStatusBar(){ const b=$('h4sb'); if(!b) return;
   const rv=h4Review().length+h4Splits().length, auto=(results||[]).filter(r=>isDone(r)&&resultDepts(r).some(h4InBu)).length;
   const gs=$('gasState'); const share=gs?gs.textContent.replace(/[🟢⚪⚠]/g,'').trim():'';
   b.innerHTML='<span class="bu">'+h4Bu+'</span><span>'+(h4M+1)+'月分</span><span class="hide-sp">銀行 <b>'+dep+'</b> 件</span><span class="hide-sp">予定 <b>'+n+'</b> '+(h4Bu==='土木'?'工事':'件')+'</span><span>自動で消込 <b>'+auto+'</b></span><span class="'+(rv?'w':'')+'">要確認 <b>'+rv+'</b></span>'
-    +'<span class="r"><span>共有：'+esc(share||'—')+'</span><span>2026-12-16版（改善8）</span></span>'; }
+    +'<span class="r"><span>共有：'+esc(share||'—')+'</span><span>2026-12-16版（改善9）</span></span>'; }
 /* ホームの背景を下の帯の上まで伸ばす（画面が縦に長くても白く余らない） */
 function fitHome(){ const p=$('pane-home'); if(!p||!p.classList.contains('on')) return; p.style.minHeight='';
   const L=$('h4Late'); const lis=L?[...L.children]:[]; lis.forEach((li,i)=>{ li.style.display=i<3?'':'none'; });   // まず3件
