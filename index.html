@@ -908,6 +908,16 @@ header.h4tb{background:var(--h4bu)!important;backdrop-filter:none!important;bord
 .h4imp .ft{width:34px;height:40px;padding-bottom:5px;flex:none}
 .h4imp .ft b{font-size:9.5px;padding:0 3px}
 .h4imp .mid{flex:1;min-width:0}
+.h4load{display:none}
+body:has(#pane-home.h4wait) #nextGuide{display:none!important}
+body:has(#pane-home.on.h4wait) .h4mon,body:has(#pane-home.on.h4wait) #h4sb>*{visibility:hidden}
+#pane-home.h4wait{position:relative;min-height:calc(100vh - 190px)}
+#pane-home.h4wait>:not(.h4load){visibility:hidden}
+#pane-home.h4wait .h4load{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#464a50;font-size:14px}
+#pane-home.h4wait .h4load b{font-size:18px;color:#1b1d20}
+.h4spin{width:34px;height:34px;border-radius:50%;border:3px solid #d5d8d2;border-top-color:var(--h4bu);animation:h4spin .9s linear infinite;margin-bottom:8px}
+@keyframes h4spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.h4spin{animation-duration:4s}}
 .h4mcs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .h4mc{font:inherit;font-size:12px;line-height:1.5;padding:1px 7px;border-radius:4px;border:1px solid #bcd9c8;background:#edf6f0;color:#22603f;cursor:pointer}
 .h4mc.no{border-color:#e6b78f;background:#fdf1e5;color:#99460f}
@@ -1000,7 +1010,7 @@ body{padding-bottom:30px}
 
 /* 縦に長い画面：空いた高さを使う（右の一覧は入るだけ・メニューは少し背を高く） */
 @media (min-width:1181px){
-  #pane-home{display:flex;flex-direction:column}
+  #pane-home.on{display:flex;flex-direction:column}
   .h4grid{flex:1;align-items:stretch}
   .h4main,.h4side{display:flex;flex-direction:column;min-height:0}
   .h4side > .h4sec:last-child{flex:1;display:flex;flex-direction:column;min-height:0}
@@ -1023,7 +1033,7 @@ body{padding-bottom:30px}
 <body>
 <header class="h4tb">
   <div class="h4tb-in">
-    <div class="h4logo"><i></i>入金消込 <span class="h4ver">2026-12-16版（改善7）</span></div>
+    <div class="h4logo"><i></i>入金消込 <span class="h4ver">2026-12-16版（改善8）</span></div>
     <div class="h4mon"><button id="h4Prev" aria-label="前の月">‹</button><div class="h4ml"><b id="h4MText">—</b><span class="h4mb" id="h4MBadge">今月</span></div><button id="h4Next" aria-label="次の月">›</button></div>
     <span class="h4sp"></span>
     <button class="h4help" id="helpBtn">？ 使い方</button>
@@ -1048,7 +1058,10 @@ body{padding-bottom:30px}
   </nav>
 
   <!-- ===== （改善4）ペイン：ホーム ===== -->
-  <section class="mpane on" id="pane-home">
+  <section class="mpane on h4wait" id="pane-home" aria-busy="true">
+    <div class="h4load" role="status"><span class="h4spin" aria-hidden="true"></span><b>読み込んでいます</b><span id="h4LoadMsg">共有データを受け取っています</span></div>
+    <script>/* 何かあっても出しっぱなしにしない */ setTimeout(function(){ var p=document.getElementById('pane-home'); if(p&&p.classList.contains('h4wait')){ var m=document.getElementById('h4LoadMsg'); if(m) m.textContent='時間がかかっています。もう少しお待ちください'; } },7000);
+    setTimeout(function(){ var p=document.getElementById('pane-home'); if(p){ p.classList.remove('h4wait'); p.removeAttribute('aria-busy'); } },20000);</script>
     <div class="h4grid">
       <div class="h4main">
         <div class="h4date h4num" id="h4Today"></div>
@@ -3545,7 +3558,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeDrawer(); });
     panes.forEach(x=>x.classList.toggle('on', x.id==='pane-'+p));
     tabs.forEach(x=>x.classList.toggle('on', x.dataset.pane===p));
     if(p==='meigi'){ try{ renderMeigi(); }catch(_){} }
-    try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(_){}
+    try{ window.scrollTo(0,0); }catch(_){}
   }
   tabs.forEach(t=>t.addEventListener('click',()=>showPane(t.dataset.pane)));
   window._showPane=showPane;   // 他所から呼べるように
@@ -4569,6 +4582,7 @@ $('masterSave').addEventListener('click',pushMaster);
 function setGasState(s){ const el=$('gasState'); el.className='pill '+(s==='on'?'on':'off'); el.textContent={on:'🟢 共有中（全員に反映）',off:'⚪ 未接続',lock:'合言葉が必要',loading:'同期中…',err:'⚠ エラー'}[s]||s; }
 /* （改善6 2026-12-16）共有GASとのやりとりは全部ここを通す。ふだんは合言葉なし。GASに APP_PASS を入れたときだけ聞く */
 let gasPass=(function(){ try{ return localStorage.getItem('nyukin_pass')||''; }catch(e){ return ''; } })();
+function homeReady(){ setTimeout(()=>{ const p=$('pane-home'); if(!p||!p.classList.contains('h4wait')) return; p.classList.remove('h4wait'); p.removeAttribute('aria-busy'); try{ _h4Anim=true; if(!h4Moved){ const d=h4DefaultYM(); h4Y=d.y; h4M=d.m; } h4ApplyScope(true); }catch(e){} },80); }   // ホームの読み込み中を消す
 let gasReady=false;   // 一度でも共有データを読めたか。読めていないうちは送らない（空の中身で上書きしないため）
 async function gasCall(action,extra){
   const res=await fetch(GAS_URL,{method:'POST',body:JSON.stringify(Object.assign({action:action,pw:gasPass},extra||{}))});
@@ -4651,14 +4665,14 @@ function scheduleSync(ms){ if(!GAS_URL)return; clearTimeout(_syncT); _syncT=setT
 function pushMaster(){ pushShared(); }         // 互換：名義変更時も全状態を同期
 function loadMaster(manual){ connectGas(manual); }
 async function connectGas(manual,fromAsk){   // つながれば true、だめなら理由の文字を返す
-  if(!GAS_URL){ setGasState('off'); return '共有先がありません'; }
+  if(!GAS_URL){ setGasState('off'); homeReady(); return '共有先がありません'; }
   setGasState('loading');
   try{
     const d=await gasCall('load'); mergeShared(d.data||{}); gasReady=true;
     saveMasterLocal(); saveBank(); saveConfirmed(); saveSplit(); saveMulti(); savePlan();
-    renderMaster(); renderBankFiles(); renderPlanFiles(); render(); autoMatch();
+    renderMaster(); renderBankFiles(); renderPlanFiles(); render(); autoMatch(); homeReady();
     await pushShared(); return true;
-  }catch(e){ if(e.code==='pass'){ setGasState('lock'); if(!fromAsk) passWrong(); } else setGasState(manual?'err':'off'); return e.message; }
+  }catch(e){ homeReady(); if(e.code==='pass'){ setGasState('lock'); if(!fromAsk) passWrong(); } else setGasState(manual?'err':'off'); return e.message; }
 }
 $('gasUrl').addEventListener('change',e=>{ GAS_URL=e.target.value.trim(); localStorage.setItem('nyukin_gas',GAS_URL); if(GAS_URL) connectGas(); else setGasState('off'); });
 
@@ -5125,7 +5139,7 @@ else {
   $('gasUrl').value=GAS_URL;
   renderMaster(); renderBankFiles(); renderPlanFiles(); render();
   autoMatch();  // 両方そろっていれば開いた時点で照合
-  if(GAS_URL) connectGas(); else setGasState('off');  // 埋め込みURLへ自動接続＋ローカルと統合（消さない）
+  if(GAS_URL) connectGas(); else { setGasState('off'); homeReady(); }  // 埋め込みURLへ自動接続＋ローカルと統合（消さない）
 }
 
 /* ===================== （改善4 2026-12-15）ホーム画面 =====================
@@ -5297,7 +5311,7 @@ function renderStatusBar(){ const b=$('h4sb'); if(!b) return;
   const rv=h4Review().length+h4Splits().length, auto=(results||[]).filter(r=>isDone(r)&&resultDepts(r).some(h4InBu)).length;
   const gs=$('gasState'); const share=gs?gs.textContent.replace(/[🟢⚪⚠]/g,'').trim():'';
   b.innerHTML='<span class="bu">'+h4Bu+'</span><span>'+(h4M+1)+'月分</span><span class="hide-sp">銀行 <b>'+dep+'</b> 件</span><span class="hide-sp">予定 <b>'+n+'</b> '+(h4Bu==='土木'?'工事':'件')+'</span><span>自動で消込 <b>'+auto+'</b></span><span class="'+(rv?'w':'')+'">要確認 <b>'+rv+'</b></span>'
-    +'<span class="r"><span>共有：'+esc(share||'—')+'</span><span>2026-12-16版（改善7）</span></span>'; }
+    +'<span class="r"><span>共有：'+esc(share||'—')+'</span><span>2026-12-16版（改善8）</span></span>'; }
 /* ホームの背景を下の帯の上まで伸ばす（画面が縦に長くても白く余らない） */
 function fitHome(){ const p=$('pane-home'); if(!p||!p.classList.contains('on')) return; p.style.minHeight='';
   const L=$('h4Late'); const lis=L?[...L.children]:[]; lis.forEach((li,i)=>{ li.style.display=i<3?'':'none'; });   // まず3件
