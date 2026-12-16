@@ -1038,6 +1038,13 @@ body{padding-bottom:30px}
 <style>
 .dguess{border-left:4px solid #b7791f;background:color-mix(in srgb,#b7791f 9%,var(--panel));padding:10px 14px;margin:0 0 12px;font-size:14px;line-height:1.7;color:var(--ink)}
 .dfix{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:13px}.dfix b{font-variant-numeric:tabular-nums}.dfix select,.dfix input{font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}.dfix.need select[data-dfk]{border-color:#b7791f}.dfix .btn.mini{font-size:13px;padding:7px 13px}.dfix details.ded2[open]{flex-basis:100%}
+#impChk:not(:empty){margin:16px 0 4px}#impChk h3{font-size:14px;margin:0 0 6px}#impChk ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+#impChk li{display:flex;gap:14px;align-items:baseline;padding:10px 4px;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.65}#impChk .s{flex:none;width:5.6em;font-weight:700;font-size:12.5px;color:var(--ink2)}
+#impChk li.ok .s{color:#15703c}#impChk li.ng{background:color-mix(in srgb,var(--red) 7%,var(--panel));border-left:4px solid var(--red);padding-left:10px}#impChk li.ng .s{color:var(--red)}
+#impChk .b{min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#impChk em{font-style:normal;margin-left:14px;color:var(--ink2)}#impChk small{display:block;font-size:12.5px;color:var(--ink2)}#impChk small.f{color:var(--muted)}
+@media(max-width:600px){#impChk li{flex-direction:column;gap:2px}#impChk em{display:block;margin-left:0}}
+#tabCollect .rc tr:has(.pill.yet) td.plan{box-shadow:inset 4px 0 0 #cfd5dc}#tabCollect .rc tr:has(.pill.yet) .zan{color:#374151}#tabCollect .rc tr:has(.pill.yet) .why{color:#5b6470;border-color:#cfd5dc}
+#tabCollect .rc .whysub.notyet{color:#5b6470}#tabCollect .rc .whysub.late,.h4list .st.late{color:#b91c1c;font-weight:700}.b4c.none b{color:#374151}.b4c.none em{font-style:normal;font-weight:700;color:#b91c1c;font-size:12px}
 /* ===== （改善13 2026-12-16）消込の作業画面 ===== */
 #pane-shokomi{--grad:var(--h4ac);--grad-soft:none;--glow:none;--shadow:none;--ac:var(--h4ac);--ac2:var(--h4ach);--ac-soft:color-mix(in srgb,var(--h4ac) 10%,var(--panel))}
 .drawer:not(.open),.helppanel:not(.open){box-shadow:none}
@@ -1124,7 +1131,7 @@ body{padding-bottom:30px}
 <body>
 <header class="h4tb">
   <div class="h4tb-in">
-    <div class="h4logo"><i></i>入金消込 <span class="h4ver">2026-12-16版（改善14）</span></div>
+    <div class="h4logo"><i></i>入金消込 <span class="h4ver">2026-12-16版（改善15）</span></div>
     <div class="h4mon"><button id="h4Prev" aria-label="前の月">‹</button><div class="h4ml"><b id="h4MText">—</b><span class="h4mb" id="h4MBadge">今月</span></div><button id="h4Next" aria-label="次の月">›</button></div>
     <span class="h4sp"></span>
     <button class="h4help" id="helpBtn">？ 使い方</button>
@@ -1219,6 +1226,7 @@ body{padding-bottom:30px}
     <input type="file" id="fileBank" accept=".csv" multiple hidden>
     <input type="file" id="filePlan" accept=".xlsx" multiple hidden>
   </div>
+  <div id="impChk" aria-live="polite"></div>
 
   <!-- ③ 支払通知書（主役級：控除を自動反映＝消込まで自動のカギ） -->
   <div class="tk-drop wide tsuchi" id="dropTsuchi">
@@ -1280,7 +1288,6 @@ body{padding-bottom:30px}
       <button data-cs="wait">入金あり・確定待ち <span class="cs-n" id="cs-check"></span></button>
       <button data-cs="part">一部入金 <span class="cs-n" id="cs-part"></span></button>
       <button data-cs="none">未入金 <span class="cs-n" id="cs-none"></span></button>
-      <button data-cs="yet">入金予定日前 <span class="cs-n" id="cs-yet"></span></button>
     </div>
     <div id="collectBody"><div class="empty">予定表（STEP2）を読み込むと、突合状況が出ます</div></div>
   </div>
@@ -1641,10 +1648,10 @@ function xmlUnescape(s){ return String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'
 function colToNum(letters){ let n=0; for(const c of letters){ n=n*26+(c.charCodeAt(0)-64); } return n; }
 function refSplit(ref){ const m=/^([A-Z]+)(\d+)$/.exec(ref); return m?{col:m[1],row:+m[2]}:null; }
 
-function readXlsx(buf){
+function readXlsx(buf,path){
   const zip=fflate.unzipSync(new Uint8Array(buf));
   // シート
-  let sheetPath=Object.keys(zip).filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort()[0];
+  let sheetPath=path||Object.keys(zip).filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort()[0];
   const sheetXml=fflate.strFromU8(zip[sheetPath]);
   // 共有文字列
   let shared=[];
@@ -1670,6 +1677,13 @@ function readXlsx(buf){
   }
   return {zip, sheetPath, sheetXml, grid};
 }
+
+/* （改善15）1つのExcelに予定表のシートが何枚もあるとき、2枚目から後ろも返す */
+function sheetNames(zip){ const o={}; try{ const P=n=>new DOMParser().parseFromString(fflate.strFromU8(zip[n]),'application/xml'), rel={};
+  [...P('xl/_rels/workbook.xml.rels').getElementsByTagName('Relationship')].forEach(r=>{ rel[r.getAttribute('Id')]='xl/'+String(r.getAttribute('Target')).replace(/^\/?(xl\/)?/,''); });
+  [...P('xl/workbook.xml').getElementsByTagName('sheet')].forEach(s=>{ o[rel[s.getAttribute('r:id')]]=s.getAttribute('name')||''; }); }catch(e){} return o; }
+function otherPlanSheets(buf,x){ const nm=sheetNames(x.zip); x.sheet=nm[x.sheetPath]||'';
+  return Object.keys(x.zip).filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)&&n!==x.sheetPath).sort().map(n=>{ const y=readXlsx(buf,n); y.sheet=nm[n]||n; return y; }).filter(y=>/土木|弥生/.test(classifyPlan(y.grid))); }
 
 /* ===== 予定表 判別＆パース ===== */
 function classifyPlan(grid){
@@ -1728,7 +1742,7 @@ function parseDobokuCarry(grid){
 let _cyK='', _cyV=[];
 function carryAll(){   // その工事が最初に出てくる月の繰越だけを使う（次の月の繰越は、前の月の請求として既に持っているため）
   const S=(typeof planSnaps!=='undefined'?planSnaps:[]).filter(s=>s.dept==='土木'&&s.periodKey).slice().sort((a,b)=>String(a.periodKey).localeCompare(String(b.periodKey)));
-  S.forEach(s=>{ if(!s.carry&&s.grid){ s.carry=parseDobokuCarry(s.grid); } (s.carry||[]).forEach(e=>{ e.snapId=s.sid; }); });
+  S.forEach(s=>{ if(!s.carry&&gridOf(s)){ s.carry=parseDobokuCarry(gridOf(s)); } (s.carry||[]).forEach(e=>{ e.snapId=s.sid; }); });
   const k=S.map(s=>s.sid+':'+(s.entries||[]).length+':'+(s.carry||[]).length).join('|'); if(k===_cyK) return _cyV;
   const seen=new Set(), out=[], id=e=>(e.工事番号||'')+'|'+normPayee(e.請求先);
   S.forEach(s=>{ (s.carry||[]).forEach(e=>{ if(!seen.has(id(e))) out.push(e); }); (s.entries||[]).concat(s.pickKoji||[],s.carry||[]).forEach(e=>seen.add(id(e))); });
@@ -1749,9 +1763,8 @@ function parseDobokuPick(grid){
   }
   return out;
 }
-function parseYayoi(grid, dept){
+function yayoiCols(grid){
   const rows=Object.keys(grid).map(Number).sort((a,b)=>a-b);
-  // ヘッダー行を探して列を動的に特定（旧形式=A:コード/B:名/C:要回収/J:当月予定、新形式=1列右にズレ＋ヘッダー5行目 の両対応）
   let hr=null, cols=null;
   for(const r of rows){
     const row=grid[r];
@@ -1768,6 +1781,55 @@ function parseYayoi(grid, dept){
   }
   if(!cols || !cols.name || !cols.amt){ cols={code:'A',name:'B',alt:'C',amt:'J'}; hr=null; }   // 見つからなければ従来の固定列
   if(!cols.alt) cols.alt=cols.amt;
+  return {hr:hr,cols:cols};
+}
+/* （改善15）読み取った合計を、元のExcelの「総合計」と照らす。使わなかった行のうち、マイナスの行と、読めなかった行も残す */
+function checkPlan(grid,cls,entries,name,tag){
+  const D=cls==='土木', yc=D?null:yayoiCols(grid), col=D?'J':yc.cols.amt, nm=D?'C':yc.cols.name, hr=D?0:(yc.hr||0);
+  const num=v=>typeof v==='number'?v:toInt(v), used=new Set(entries.map(e=>e.row)), minus=[], miss=[]; let tot=null;
+  Object.keys(grid).map(Number).sort((a,b)=>a-b).forEach(r=>{ const row=grid[r], a=num(row[col]); if(r<=hr||a==null) return;
+    const t=Object.keys(row).map(c=>typeof row[c]==='string'?row[c]:'').join('').replace(/\s/g,'');
+    if(/総合計/.test(t)){ tot=a; return; } if(!a||used.has(r)||/小計|合計/.test(t)) return;
+    const who=String(row[nm]||'').trim();
+    if(a<0&&who&&(!D||/^\d{1,2}$/.test(String(row.B==null?'':row.B).trim()))) minus.push([who,a]); else miss.push([r,who,a]); });
+  const s=entries.reduce((a,e)=>a+(e.amount||0),0), o={f:name,t:tag||'',n:entries.filter(e=>e.amount).length,s:s,tot:tot,minus:minus,miss:miss.slice(0,20)};
+  o.ok=tot==null?(miss.length?0:null):(s+minus.reduce((a,m)=>a+m[1],0)===tot?1:0); return o; }
+/* 銀行：入金の行をぜんぶ読めたか ＋ 明細の残高が、入金と出金の足し引きでつながっているか */
+function checkBank(text,p){
+  const L=text.split(/\r?\n/).filter(l=>l.trim()!==''), H=c=>String(c).replace(/[\s　]/g,''), hi=L.findIndex(l=>/入金金額|お預かり金額|お預り金額/.test(l)); if(hi<0) return null;
+  const hd=splitCsv(L[hi]).map(H), at=re=>hd.findIndex(c=>re.test(c)), ci=at(/入金金額|お預かり金額|お預り金額/), co=at(/出金金額|お支払い?金額/), cb=at(/残高/), ca=at(/照会口座/);
+  const num=v=>{ const t=String(v==null?'':v).replace(/[,\s　"¥￥円]/g,''); return /^-?\d+(\.\d+)?$/.test(t)?+t:null; };
+  let n=0,s=0,links=0; const last={}, br=[];
+  L.slice(hi+1).forEach(l=>{ const r=splitCsv(l), i=num(r[ci])||0, o=co<0?0:(num(r[co])||0), b=cb<0?null:num(r[cb]); if(i>0){ n++; s+=i; } if(b==null||(!i&&!o)) return;
+    const k=ca<0?'':H(r[ca]); if(k in last){ links++; if(last[k]+i-o!==b) br.push([normDate(r.find(c=>/\d{4}[年\/]\d/.test(c))||''),b-(last[k]+i-o)]); } last[k]=b; });
+  const rn=p.deposits.length, rs=p.deposits.reduce((a,d)=>a+d.amount,0);
+  return {n:rn,s:rs,tn:n,ts:s,links:links,br:br.slice(0,10),brn:br.length,ok:(rn!==n||rs!==s||br.length)?0:(co>=0&&links?1:null)}; }
+const _mny=v=>(v<0?'−':'')+'¥'+yen(Math.abs(v));
+function planChkText(c){ const mi=c.minus||[], ms=mi.reduce((a,m)=>a+m[1],0);
+  const t=c.ok===1?'元のExcelの総合計と合っています':c.ok===0?(c.tot==null?'読めない行があります':'元のExcelの総合計と合いません'):'元のExcelに総合計の行がないため、照らせません';
+  const d=[]; if(c.ok===0&&c.tot!=null) d.push('元の総合計 '+_mny(c.tot)+' ／ 読み取り '+_mny(c.s+ms)+'（差 '+_mny(c.tot-c.s-ms)+'）');
+  if((c.miss||[]).length) d.push('読めなかった行：'+c.miss.slice(0,5).map(m=>m[0]+'行目 '+(m[1]||'名前なし')+' '+_mny(m[2])).join('、')+(c.miss.length>5?' ほか':''));
+  if(mi.length) d.push('マイナスの請求 '+mi.length+'件は、消し込みには使いません：'+mi.slice(0,5).map(m=>m[0]+' '+_mny(m[1])).join('、')+(mi.length>5?' ほか':'')+(c.ok===1?'（引くと、元の総合計 '+_mny(c.tot)+' になります）':'')); return {t:t,d:d}; }
+function bankChkText(c){ const d=[];
+  if(c.n!==c.tn||c.s!==c.ts) d.push('元の明細 '+c.tn+'件 '+_mny(c.ts)+' ／ 読み取り '+c.n+'件 '+_mny(c.s));
+  if(c.brn) d.push('残高がつながらない所が '+c.brn+'か所：'+c.br.slice(0,5).map(b=>b[0]+'（'+_mny(b[1])+'）').join('、')+'。行が抜けているかもしれません。銀行からもう一度出してください。');
+  return {t:c.ok===1?'明細の残高まで合っています':c.ok===0?'元の明細と合いません':'入金はすべて読めています（残高は照らせません）',d:d}; }
+let _impNow=[];   // この画面で取り込んだファイルの結果
+function impAdd(kind,name,label,c){ if(!c) return; _impNow=_impNow.filter(x=>!(x.kind===kind&&x.name===name&&x.label===label)); _impNow.push({kind:kind,name:name,label:label,c:c}); }
+function impAlert(name,x){ alert('「'+name+'」\n'+x.t+'。\n\n'+x.d.join('\n')); }
+function renderImpChk(){ const box=$('impChk'); if(!box) return; const L=_impNow.slice(), has=(k,n)=>L.some(x=>x.kind===k&&x.name===n);
+  planSnaps.forEach(s=>(s.chks||[]).forEach(c=>{ if(c.ok===0&&!has('plan',c.f)) L.push({kind:'plan',name:c.f,label:s.dept+' '+(s.periodLabel||''),c:c}); }));
+  bankFiles.forEach(b=>{ if(b.chk&&b.chk.ok===0&&!has('bank',b.name)) L.push({kind:'bank',name:b.name,label:b.bank,c:b.chk}); });
+  box.innerHTML=L.length?'<h3>取り込んだ合計の確認</h3><ul>'+L.sort((a,b)=>(a.c.ok===0?0:1)-(b.c.ok===0?0:1)).map(x=>{ const t=x.kind==='plan'?planChkText(x.c):bankChkText(x.c), k=x.c.ok===1?'ok':x.c.ok===0?'ng':'na';
+    return '<li class="'+k+'"><span class="s">'+({ok:'合っている',ng:'合わない',na:'照らせない'})[k]+'</span><span class="b"><b>'+esc(x.label)+'</b>　'+x.c.n+'件　'+_mny(x.c.s)+'<em>'+esc(t.t)+'</em>'+t.d.map(d=>'<small>'+esc(d)+'</small>').join('')+'<small class="f">'+esc(x.name)+'</small></span></li>'; }).join('')+'</ul>':''; }
+/* （改善15）元のExcelの並びは、小さくたたんで（gz）この画面にも共有にも持つ */
+function packGrid(g){ const u=fflate.deflateSync(fflate.strToU8(JSON.stringify(g)),{level:9}); let s=''; for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode.apply(null,u.subarray(i,i+8192)); return btoa(s); }
+function gzOf(s){ if(!s.gz&&s.grid){ try{ s.gz=packGrid(s.grid); }catch(e){} } return s.gz||undefined; }
+function gridOf(s){ if(!s.grid&&s.gz){ try{ const b=atob(s.gz), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); Object.defineProperty(s,'grid',{value:JSON.parse(fflate.strFromU8(fflate.inflateSync(u))),writable:true,configurable:true,enumerable:false}); }catch(e){} } return s.grid||null; }
+function parseYayoi(grid, dept){
+  const rows=Object.keys(grid).map(Number).sort((a,b)=>a-b);
+  // ヘッダー行を探して列を動的に特定（旧形式=A:コード/B:名/C:要回収/J:当月予定、新形式=1列右にズレ＋ヘッダー5行目 の両対応）
+  const yc=yayoiCols(grid), hr=yc.hr, cols=yc.cols;
   const entries=[];
   for(const r of rows){
     if(hr!=null && r<=hr) continue;   // ヘッダーより上（タイトル・期間行）は読まない
@@ -3794,6 +3856,7 @@ function mergeSameMonth(ns){
     if(carried) toast('同じ月の前回取込から '+carried+' 行を引き継ぎました（'+(ns.periodLabel||'同月')+'として累積）');
   }
   if(ns.closeTags){ olds.forEach(o=>(o.closeTags||[]).forEach(t=>{ if(ns.closeTags.indexOf(t)<0) ns.closeTags.push(t); })); ns.closeTags=CLOSE_TAGS.filter(t=>ns.closeTags.indexOf(t)>=0); }   // 同じ月の既存スナップの締めを引き継いで合算（9月の4締めを1枚に集約）
+  if(ns.chks&&ns.dept==='土木') olds.forEach(o=>(o.chks||[]).forEach(c=>{ if(!ns.chks.some(n=>n.t===c.t)) ns.chks.push(c); }));
   dropSameMonth(ns.dept,ns.periodKey); addSnap(ns);
 }
 function deptsPresent(){ return ['土木','営業','環境','弥生'].filter(d=>planSnaps.some(s=>s.dept===d)); }
@@ -4019,10 +4082,10 @@ function openWhy(el){
   p.style.left=left+'px'; p.style.top=top+'px';
 }
 /* ===== 予定表そのままビュー（元のExcelと同じ並びに回収状況を重ねる・別タブで開く） ===== */
-function _svYet(e){ return isYetEntry(e); }
+function _svYet(e){ return !lateEntry(e); }
 function _svPill(plan,pd,settled,yet){
   if(settled && pd<=0) return '<span class="sv-pill sv-ok">✅ 回収済（どっと原価）</span>';   // 回収残高0＝〆前に伝票済み。予定表ビューにも載せるが「未入金」でなく「回収済」で表示
-  if(pd<=0 && yet) return '<span class="sv-pill sv-yet">入金予定日前</span>';
+  if(pd<=0 && yet) return '<span class="sv-pill sv-yet">未入金</span>';
   if(pd<=0) return '<span class="sv-pill sv-none">未入金</span>';
   if(pd>=plan) return '<span class="sv-pill sv-ok">✅ 回収済</span>';
   return '<span class="sv-pill sv-part">🟡 一部 残¥'+yen(plan-pd)+'</span>';
@@ -4039,15 +4102,15 @@ function _svSnap(s,paid,lastd){
   const stOf=e=>{ const id=_eid(e); return {plan:planAmt(e), pd:paid[id]||0, dt:lastd[id]||'', settled:!!e.settled, yet:_svYet(e)}; };
   const head='<div class="sv-head"><b>'+esc(s.name)+'</b>'+(s.periodLabel?'<span>'+esc(s.periodLabel)+'</span>':'')+'<span>突合対象として取込 <b>'+(s.entries||[]).length+'行</b>（グレー行＝0円などで対象外）</span></div>';
   const ovh='<th class="sv-ov">回収状況</th><th class="sv-ov num">入金額（ツール）</th><th class="sv-ov">入金日</th>';
-  if(!s.grid){   // 旧取込（元Excel未保存）→ 取込済みの行だけの簡易表示
+  if(!gridOf(s)){   // 旧取込（元Excel未保存）→ 取込済みの行だけの簡易表示
     let h=head+'<div class="svwrap"><table class="sv"><tr>'
       +(s.dept==='土木'?'<th>工事番号</th><th>工事名</th><th>請求先</th><th class="num">回収予定額</th>':'<th>請求先コード</th><th>請求先名</th><th class="num">当月予定</th>')+ovh+'</tr>';
     (s.entries||[]).slice().sort((a,b)=>(a.row||0)-(b.row||0)).forEach(e=>{ const x=stOf(e);
       h+='<tr>'+(e.type==='土木'?'<td>'+esc(e.工事番号||'')+'</td><td>'+esc(e.工事名||'')+'</td><td>'+esc(e.請求先)+'</td>':'<td>'+esc(e.code||'')+'</td><td>'+esc(e.請求先)+'</td>')
         +'<td class="num">'+yen(x.plan)+'</td><td class="sv-ov">'+_svPill(x.plan,x.pd,x.settled,x.yet)+'</td><td class="sv-ov num">'+(x.pd>0?'¥'+yen(x.pd):'')+'</td><td class="sv-ov">'+esc(x.dt)+'</td></tr>'; });
-    return h+'</table></div><div class="sv-note">ℹ️ この予定表は元Excelの内容を保存する前に取り込まれたため、取込済みの行だけの表示です。もう一度取り込み直すと、Excelそのままの並び（全列・0円行つき）で表示されます。</div>';
+    return h+'</table></div><div class="sv-note">取り込んだ行だけの表示です。予定表を取り込んだパソコンでこのツールを一度開くか、同じExcelをもう一度取り込むと、元のExcelの並びで出ます。</div>';
   }
-  const grid=s.grid; const rows=Object.keys(grid).map(Number).sort((a,b)=>a-b);
+  const grid=gridOf(s); const rows=Object.keys(grid).map(Number).sort((a,b)=>a-b);
   let hr=null;
   for(const r of rows){ const row=grid[r]; for(const c in row){ const v=String(row[c]||''); if(v.indexOf('請求先コード')>=0 || v==='請求先'){ hr=r; break; } } if(hr!=null)break; }
   if(hr==null) hr=rows[0];
@@ -4303,7 +4366,9 @@ function bankLastDate(){   // 銀行ごとの「明細の最後の日」のう�
   const v=Object.values(by).sort(); return v.length?_pd(v[0]):null;
 }
 function isYetEntry(e){ const du=dueOf(e), last=bankLastDate(); return !!(du && last && du>last); }
-function isYet(g){ return !!(g && g.kind==='plan' && g.st==='none' && g.plans && g.plans.length && g.plans.every(isYetEntry)); }
+/* （改善15）予定日を過ぎた未入金か。予定表に本当の予定日がある土木だけ。銀行の明細で確かめられる日までで見る */
+function lateEntry(e){ if(!e||e.type!=='土木') return false; const du=dueOf(e), last=bankLastDate(); return !!(du && last && du<=last && !gapAtDate(du)); }
+function isLate(g){ return !!(g && g.st==='none' && (g.plans||[]).some(lateEntry)); }
 /* （改善7）取り込んだ明細が何日から何日までか。銀行ごとに覚え、予定表と一緒に共有する（入金だけ共有すると、どこまで取り込んだかが分からないため） */
 let bankCov=(function(){ try{ const v=JSON.parse(localStorage.getItem('nyukin_bankcov')||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } })();   // [{src,from,to,file}]
 function addCov(list){ let n=0; (list||[]).forEach(c=>{ if(!c||!c.src||!_pd(c.from)||!_pd(c.to)||c.from>c.to) return; if(bankCov.some(x=>x.src===c.src&&x.from===c.from&&x.to===c.to)) return; bankCov.push({src:c.src,from:c.from,to:c.to,file:c.file||''}); n++; });
@@ -4397,7 +4462,7 @@ function bucket4(g){
   const isDb=g.denbaiKey && denbaiSet.has(g.denbaiKey);
   if(isDb) return 'ok';
   if(g.kind==='held' || g.sharePend || g.needReview) return 'wait';
-  if(g.st==='none'){ try{ const w=computeWhy(g); if(w&&w.act) return 'wait'; }catch(e){} if(isYet(g)) return 'yet'; return 'none'; }   // （改善5）入金予定日がまだ＝未入金に数えない
+  if(g.st==='none'){ try{ const w=computeWhy(g); if(w&&w.act) return 'wait'; }catch(e){} return 'none'; }
   if(g.st==='part') return 'part';
   if(g.st==='extra') return 'wait';
   return 'ok';   // ok / fee / multi / over（過入金は回収済として数え、行に「過入金」と出す）
@@ -4432,17 +4497,16 @@ function renderCollect(){
   let zansum=0; es.forEach(e=>{ const id=_eid(e); if(dbPaid.has(id))return; const z=planAmt(e)-(rg.paid[id]||0); if(z>0)zansum+=z; });
   const paidsum=Math.max(0, planTot-zansum);
   // （改善 2026-12-15）請求の状態は4つ。下の絞り込みボタンと同じ数え方・同じ数字。足すと合計になる
-  const _b4={ok:0,wait:0,part:0,none:0,yet:0}; groups.forEach(g=>{ _b4[bucket4(g)]++; });
-  const _tot4=_b4.ok+_b4.wait+_b4.part+_b4.none+_b4.yet;
+  const _b4={ok:0,wait:0,part:0,none:0}; groups.forEach(g=>{ _b4[bucket4(g)]++; });
+  const _tot4=_b4.ok+_b4.wait+_b4.part+_b4.none, _lateN=groups.filter(g=>bucket4(g)==='none'&&isLate(g)).length;
   $('collectSum').innerHTML = _ckpi('予定 合計','¥'+yen(planTot),'請求 '+_tot4+'件')
     + _ckpi('入金（回収）','¥'+yen(paidsum), planTot?(Math.round(paidsum/planTot*100)+'%'):'', 'ok')
     + '<div class="b4">'
     +   '<div class="b4c ok"><span>回収済</span><b>'+_b4.ok+'</b></div>'
     +   '<div class="b4c wait"><span>入金あり・確定待ち</span><b>'+_b4.wait+'</b></div>'
     +   '<div class="b4c part"><span>一部入金</span><b>'+_b4.part+'</b></div>'
-    +   '<div class="b4c none"><span>未入金</span><b>'+_b4.none+'</b></div>'
-    +   '<div class="b4c yet"><span>入金予定日前</span><b>'+_b4.yet+'</b></div>'
-    +   '<div class="b4s">'+_b4.ok+' ＋ '+_b4.wait+' ＋ '+_b4.part+' ＋ '+_b4.none+' ＋ '+_b4.yet+' ＝ '+_tot4+'件</div>'
+    +   '<div class="b4c none"><span>未入金</span><b>'+_b4.none+'</b>'+(_lateN?'<em>予定日を過ぎた '+_lateN+'件</em>':'')+'</div>'
+    +   '<div class="b4s">'+_b4.ok+' ＋ '+_b4.wait+' ＋ '+_b4.part+' ＋ '+_b4.none+' ＝ '+_tot4+'件</div>'
     + '</div>';
   if(bar) bar.style.width=(planTot?Math.round(paidsum/planTot*100):0)+'%';
   ['all','土木','営業','環境'].forEach(d=>{ const el=$('ck-'+d); if(!el)return; const n=(d==='all'?groups:groups.filter(g=>g.dept===d)).filter(g=>{ const b=bucket4(g); return b!=='ok'&&b!=='yet'; }).length; el.textContent=n?('未回収 '+n):''; });   // （改善）上の4つと同じ数え方
@@ -4451,23 +4515,23 @@ function renderCollect(){
   if(collectMonth!=='all') list=list.filter(g=> isHeld(g) ? true : (g.inp ? (ymOf(g.inp.date)===collectMonth) : (g.st==='none'||g.st==='part')));  // 入金月で絞る。未入金・一部・保留は常に表示＝取りっぱぐれを見逃さない
   // 状態タブ：未入金／要確認（一部・過入金・予定外・一本振込あり・保留）／一致・回収済
   const csBucket=g=>bucket4(g);   // （改善 2026-12-15）上の4つと同じ数え方
-  const scnt={none:0,wait:0,part:0,ok:0,yet:0}; list.forEach(g=>scnt[csBucket(g)]++);
+  const scnt={none:0,wait:0,part:0,ok:0}; list.forEach(g=>scnt[csBucket(g)]++);
   const setcs=(id,n)=>{const el=$(id);if(el)el.textContent=n?('('+n+')'):'';};
-  setcs('cs-all',list.length); setcs('cs-none',scnt.none); setcs('cs-check',scnt.wait); setcs('cs-part',scnt.part); setcs('cs-ok',scnt.ok); setcs('cs-yet',scnt.yet);
+  setcs('cs-all',list.length); setcs('cs-none',scnt.none); setcs('cs-check',scnt.wait); setcs('cs-part',scnt.part); setcs('cs-ok',scnt.ok);
   if(collectStatus!=='all') list=list.filter(g=>csBucket(g)===collectStatus);
   const ord={none:0,part:1,over:2,extra:3,fee:4,multi:5,ok:6};
   const _pri=g=>(g.sharePend?2:0)+(g.needReview?1:0);
   const _coOf=g=>String((g.plans&&g.plans[0]&&g.plans[0].請求先)||(g.inp&&g.inp.who)||(g.needReview&&g.needReview.who)||'');   // v2.1 並び替え用＝会社名（同じ会社をまとめる）
   // 優先度バケット：①まず確認（入金があるのに未確定）②まだ入金がない ③確認できた。見出しを挟んで「どれから見るか」を一目に（表示だけ・照合は無改変）
-  const _cbk=g=> isDb(g)?'ok' : (isHeld(g)||g.sharePend||g.needReview||g.st==='part'||g.st==='over'||g.st==='extra') ? 'act' : (g.st==='none'?(isYet(g)?'yet':'none'):'ok');
-  const _bord={act:0,none:1,yet:2,ok:3};
-  const _blab={act:'⚠️ まず確認する',none:'🕐 まだ入金がない',yet:'🗓 入金予定日前',ok:'✅ 確認できた'};
-  const _bhint={act:'入金があるのに、まだどの請求か確定していません',none:'請求したが、まだお金が入っていません',yet:'入金予定日が、銀行の明細の最後の日より後の請求です',ok:'入金と請求が合っています。見なくて大丈夫です'};
+  const _cbk=g=> isDb(g)?'ok' : (isHeld(g)||g.sharePend||g.needReview||g.st==='part'||g.st==='over'||g.st==='extra') ? 'act' : (g.st==='none'?'none':'ok');
+  const _bord={act:0,none:1,ok:2};
+  const _blab={act:'⚠️ まず確認する',none:'🕐 まだ入金がない',ok:'✅ 確認できた'};
+  const _bhint={act:'入金があるのに、まだどの請求か確定していません',none:'請求したが、まだお金が入っていません',ok:'入金と請求が合っています。見なくて大丈夫です'};
   const _bcnt={}; list.forEach(g=>{ const k=_cbk(g); _bcnt[k]=(_bcnt[k]||0)+1; });
   let _curB=null, _curCo=null;   // v2.1 見やすさ：優先グループ内で会社が変わる所に区切り線（会社ごとにまとまって見える）
   const usePeriod=(collectSort==='period') && list.some(g=>collectPeriodOf(g));   // 回収期間ごとに区切る（土木の締日）。期間が1つも出せない（弥生のみ等）ときは自動で優先バケットに戻す
   const _pdInfo={};
-  if(usePeriod){ list.forEach(g=>{ const p=collectPeriodOf(g); const key=p?p.tag:'__none'; if(!_pdInfo[key]) _pdInfo[key]={range:p?p.range:'',order:p?p.order:99,n:0,ok:0,wait:0,part:0,none:0,yet:0}; const inf=_pdInfo[key]; inf.n++; inf[csBucket(g)]++; }); }   // （改善）上の4つと同じ数え方
+  if(usePeriod){ list.forEach(g=>{ const p=collectPeriodOf(g); const key=p?p.tag:'__none'; if(!_pdInfo[key]) _pdInfo[key]={range:p?p.range:'',order:p?p.order:99,n:0,ok:0,wait:0,part:0,none:0}; const inf=_pdInfo[key]; inf.n++; inf[csBucket(g)]++; }); }   // （改善）上の4つと同じ数え方
   const _pord=g=>{ const p=collectPeriodOf(g); return p?p.order:99; };
   if(usePeriod) list.sort((a,b)=> (_pord(a)-_pord(b)) || _coOf(a).localeCompare(_coOf(b),'ja') || (ord[a.st]-ord[b.st]) || (b.zan-a.zan));
   else list.sort((a,b)=>(_bord[_cbk(a)]-_bord[_cbk(b)]) || _coOf(a).localeCompare(_coOf(b),'ja') || (_pri(b)-_pri(a)) || (ord[a.st]-ord[b.st]) || (b.zan-a.zan));   // v2.1 優先バケット→【会社ごと】→一本振込/未確認→状態→残
@@ -4478,7 +4542,7 @@ function renderCollect(){
     +'<tr><th>部門・請求先／工事</th><th class="num">予定額</th><th class="ctr">状態</th><th>振込名義・日付</th><th class="num">入金額</th><th class="num">残</th></tr>'
     +'</thead><tbody>';
   list.forEach((g,gi)=>{
-    if(usePeriod){ const _p=collectPeriodOf(g); const _pt=_p?_p.tag:'__none'; if(_pt!==_curB){ _curB=_pt; _curCo=null; const inf=_pdInfo[_pt]||{}; const hint=(inf.ok?('回収済 '+inf.ok):'')+(inf.wait?('　<b style="color:var(--warn)">確定待ち '+inf.wait+'</b>'):'')+(inf.part?('　一部入金 '+inf.part):'')+(inf.none?('　未入金 '+inf.none):'')+(inf.yet?('　入金予定日前 '+inf.yet):'');
+    if(usePeriod){ const _p=collectPeriodOf(g); const _pt=_p?_p.tag:'__none'; if(_pt!==_curB){ _curB=_pt; _curCo=null; const inf=_pdInfo[_pt]||{}; const hint=(inf.ok?('回収済 '+inf.ok):'')+(inf.wait?('　<b style="color:var(--warn)">確定待ち '+inf.wait+'</b>'):'')+(inf.part?('　一部入金 '+inf.part):'')+(inf.none?('　未入金 '+inf.none):'');
       const _pn=inf.n||0,_pok=inf.ok||0,_ppct=_pn?Math.round(_pok/_pn*100):0,_pfull=(_pn>0&&_pok===_pn);   // この締めの回収バー（件数ベース：済/全件）
       const _pbar='<span class="pdbar" style="display:inline-flex;align-items:center;gap:7px;margin:0 10px;vertical-align:middle"><span style="width:110px;height:10px;border-radius:999px;background:#e3e9f1;overflow:hidden;border:1px solid #d2dae6;display:inline-block"><span style="display:block;height:100%;width:'+_ppct+'%;background:linear-gradient(90deg,#34b56b,#1f8a4c)"></span></span><b style="color:'+(_pfull?'#15703c':'#2b6b3f')+';font-size:12.5px;font-variant-numeric:tabular-nums">'+_ppct+'%</b>'+(_pfull?'<span title="この〆はぜんぶ回収">🎉</span>':'')+'</span>';
       h+='<tr class="cbhead pdhead"><td colspan="6"><span class="cbl">'+(_p?esc(_p.range):'期間なし')+'</span><span class="cbc">'+_pn+'件</span>'+_pbar+'<span class="cbh">'+hint+'</span></td></tr>'; } }   // 回収期間ごとの見出し（締日から算出）
@@ -4515,9 +4579,9 @@ function renderCollect(){
         else if(isDb(g)){ ctrHtml='<span class="pill ok">✅ 消込済み</span><div class="undohint"><button type="button" class="lk-undo" data-denundo="'+esc(g.denbaiKey)+'" title="電債の確認を取り消す">↩ 電債を取り消し</button></div>'; }
         else if(isHeld(g)){ ctrHtml='<span class="pill part">⚠️ 一部入金</span><div class="heldtag">🕒 保留 ¥'+yen(g.heldAmt||0)+'</div><div class="undohint"><button type="button" class="lk-undo" data-holdgo2="'+g.ri+'" title="この保留を消込む">確定</button> <button type="button" class="lk-undo" data-holdback2="'+g.ri+'" title="保留を解除して要確認に戻す">↩ 戻す</button></div>'; }
         else { let whyBtn='', whySub=''; if(g.kind==='plan'&&(g.st==='none'||g.st==='part')){ const w=computeWhy(g); const wi=whyStore.push(w)-1; whyBtn='<span class="why" data-why="'+wi+'" title="なぜ？">?</span>';
-            if(g.st==='none') whySub = w.act ? '' : '<div class="whysub notyet">まだ来てない</div>';
+            if(g.st==='none') whySub = '';
             if(g.st==='none' && w.act){ pillLab='入金あり・確定待ち'; pillCls='need'; }
-            if(g.st==='none' && !w.act){ const _du=dueOf(g.plans[0]); if(isYet(g)){ pillLab='入金予定日前'; pillCls='yet'; whySub='<div class="whysub notyet">予定日 '+_md(_du)+'</div>'; } else if(_du && gapAtDate(_du)){ whySub='<div class="whysub notyet">予定日 '+_md(_du)+' の明細が無いので確かめられません</div>'; } }   // （改善5）   // （改善）赤い「未入金」は本当に来ていない時だけ   // 未入金の行に内訳を直接表示（入金は来てる＝要処理／本当に来てない）
+            if(g.st==='none' && !w.act){ const _le=g.plans.find(lateEntry)||g.plans[0], _du=_le.type==='土木'?dueOf(_le):null, _lt=lateEntry(_le); pillLab='未入金'; pillCls=_lt?'none':'yet'; if(_du) whySub='<div class="whysub '+(_lt?'late':'notyet')+'">予定日 '+_md(_du)+(!isYetEntry(_le)&&!_lt?' の明細が無いので確かめられません':'')+'</div>'; }   // （改善5）   // （改善）赤い「未入金」は本当に来ていない時だけ   // 未入金の行に内訳を直接表示（入金は来てる＝要処理／本当に来てない）
           }
           const dbChk = dbQual(g) ? '<label class="dbchk"><input type="checkbox" data-denbai="'+esc(g.denbaiKey)+'">電債ですか？</label>' : '';   // 残が大きい一部入金＝電債の可能性→チェックで消込済み
           const _koujoNote = g.koujo ? '<div class="meta" style="color:#15703c;font-weight:700;margin-top:3px">控除：'+_koujoLabel(g.koujo)+' <button type="button" class="lk-undo" data-koujoundo="'+g.ri+'" title="控除を取り消す">↩</button></div>' : '';   // 控除で埋めて回収済にした分の内訳メモ
@@ -4695,9 +4759,9 @@ function saveDenbai(){ try{ localStorage.setItem(MDENBAI,JSON.stringify([...denb
 /* 取込データの保存（銀行・予定表）：順不同・別日でも残す。予定表はentriesのみ保存（xlsx本体は保存しない＝記入済み出力はセッション内で有効） */
 function saveBank(){ if(!allowPersist)return; try{ localStorage.setItem(MBANK,JSON.stringify(bankFiles)); }catch(e){} }
 function savePlan(){ if(!allowPersist)return; try{
-  const snaps=planSnaps.map(s=>({sid:s.sid,dept:s.dept,name:s.name,entries:s.entries,importedAt:s.importedAt,periodKey:s.periodKey||'',periodLabel:s.periodLabel||'',carry:s.carry||undefined,closeTags:s.closeTags||[],closeTag:s.closeTag||'',periodRange:s.periodRange||'',grid:s.grid||null}));  // zip/sheetXmlは保存しない（容量のため。記入済み予定表の出力は取り込んだセッション内で有効）。grid＝予定表ビュー用の元Excel内容／closeTags＝取り込んだ締め
+  const snaps=planSnaps.map(s=>({sid:s.sid,dept:s.dept,name:s.name,entries:s.entries,importedAt:s.importedAt,periodKey:s.periodKey||'',periodLabel:s.periodLabel||'',carry:s.carry||undefined,closeTags:s.closeTags||[],closeTag:s.closeTag||'',periodRange:s.periodRange||'',chks:s.chks,gz:gzOf(s),grid:gzOf(s)?undefined:(s.grid||null)}));  // zip/sheetXmlは保存しない（容量のため。記入済み予定表の出力は取り込んだセッション内で有効）。grid＝予定表ビュー用の元Excel内容／closeTags＝取り込んだ締め
   try{ localStorage.setItem(MPLAN,JSON.stringify({snaps:snaps, viewMode:viewMode, selDept:selDept, selDate:selDate, seq:_sidSeq})); }
-  catch(qe){ snaps.forEach(s=>s.grid=null); localStorage.setItem(MPLAN,JSON.stringify({snaps:snaps, viewMode:viewMode, selDept:selDept, selDate:selDate, seq:_sidSeq})); }   // 容量オーバー時はグリッド抜きで保存（予定表ビューは簡易表示になる）
+  catch(qe){ snaps.forEach(s=>{ s.grid=null; s.gz=undefined; }); localStorage.setItem(MPLAN,JSON.stringify({snaps:snaps, viewMode:viewMode, selDept:selDept, selDate:selDate, seq:_sidSeq})); }   // 容量オーバー時はグリッド抜きで保存（予定表ビューは簡易表示になる）
 }catch(e){} }
 function renderMaster(){
   const tb=$('masterTbl').querySelector('tbody');
@@ -4832,7 +4896,7 @@ function mergeMaster(remote){
 /* 中央共有：入金プールをフラット化（重複除外・rawは送らない） */
 function leanDeposits(){ const seen=new Set(),out=[]; bankFiles.forEach(bf=>bf.deposits.forEach(d=>{ const k=depKey(d); if(seen.has(k))return; seen.add(k); out.push({key:k,date:d.date,name:d.name,amount:d.amount,bank:d.bank,src:d.src,kind:d.kind,importedAt:d.importedAt||''}); })); return out; }
 function planShare(){ bankFiles.forEach(b=>{ if(b.bank!=='共有') addCov(covOf(b.name,b.deposits)); });
-  return { cov:bankCov, nameCk:nameCk, snaps: planSnaps.map(s=>({dept:s.dept, name:s.name, periodKey:s.periodKey||'', periodLabel:s.periodLabel||'', importedAt:s.importedAt||'', carry:s.carry||undefined, closeTags:s.closeTags||[], closeTag:s.closeTag||'', periodRange:s.periodRange||'', entries:s.entries||[]})),   // v2.1修正＝全月スナップを periodKey 付きで共有（他PCでも全月が見える・「〜月分」も届く）／closeTags＝締め
+  return { cov:bankCov, nameCk:nameCk, snaps: planSnaps.map(s=>({dept:s.dept, name:s.name, periodKey:s.periodKey||'', periodLabel:s.periodLabel||'', importedAt:s.importedAt||'', carry:s.carry||undefined, closeTags:s.closeTags||[], closeTag:s.closeTag||'', periodRange:s.periodRange||'', chks:s.chks, gz:gzOf(s), entries:s.entries||[]})),   // v2.1修正＝全月スナップを periodKey 付きで共有（他PCでも全月が見える・「〜月分」も届く）／closeTags＝締め
   doboku: planDoboku?{name:planDoboku.name,entries:planDoboku.entries}:null, yayoi: planYayoi.map(p=>({name:p.name,dept:p.dept,entries:p.entries})) }; }   // doboku/yayoi は旧GAS互換で残置
 function hasPlanData(){ return planSnaps.some(s=>s.entries&&s.entries.length) || !!((planDoboku&&planDoboku.entries&&planDoboku.entries.length)||planYayoi.some(p=>p.entries&&p.entries.length)); }
 function sharedBody(){ const o={master:master,bank:leanDeposits(),confirmed:confirmed,split:splitConfirm,multi:multiConfirm}; if(denbaiSet.size) o.denbai=[...denbaiSet]; if(prevSet.size) o.prevs=[...prevSet.entries()]; if(hasPlanData()) o.plan=planShare(); const tx=tokuiExtras(); if(tx.length) o.tokui=tx; if(AI_LOG.length) o.ailog=AI_LOG; return JSON.stringify(o); }  // 予定表があるときだけ共有／得意先マスタは内蔵との差分だけ共有／AI読取履歴も共有（全PCで同じ結果）
@@ -4845,7 +4909,7 @@ function saveClosed(){ try{ localStorage.setItem('nyukin_closed',JSON.stringify(
 let _base=null, _syncT=null, _syncing=false, _again=false, _lastSync=0, _needDraw=null, _carry=null;
 function canon(v){ return Array.isArray(v)?'['+v.map(canon).join(',')+']':(v&&typeof v==='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v)); }
 function leanEnt(list){ return (list||[]).map(e=>{ const o=Object.assign({},e); delete o.snapId; return o; }); }   // snapId はこの画面の中だけの番号
-function leanSnap(s){ return {dept:s.dept||'土木',name:s.name||'',periodKey:s.periodKey||'',periodLabel:s.periodLabel||'',importedAt:s.importedAt||'',carry:s.carry?leanEnt(s.carry):undefined,closeTags:s.closeTags||[],closeTag:s.closeTag||'',periodRange:s.periodRange||'',entries:leanEnt(s.entries)}; }
+function leanSnap(s){ return {dept:s.dept||'土木',name:s.name||'',periodKey:s.periodKey||'',periodLabel:s.periodLabel||'',importedAt:s.importedAt||'',carry:s.carry?leanEnt(s.carry):undefined,closeTags:s.closeTags||[],closeTag:s.closeTag||'',periodRange:s.periodRange||'',chks:s.chks,gz:gzOf(s),entries:leanEnt(s.entries)}; }
 function shareSnapKey(s){ return (s.dept||'土木')+'|'+(s.periodKey||s.name||''); }
 function bankOf(x){ const d={date:normDate(x.date),name:x.name,amount:x.amount,bank:x.bank,src:x.src,kind:x.kind,importedAt:normDate(x.importedAt||'')}, q=/\|#(\d+)$/.exec(x.key||''); if(q) d.seq=+q[1]; return d; }
 /* 中身を「区分＋key → 値」の1段の表にする。値は文字にしておき、違いを比べる */
@@ -4876,7 +4940,9 @@ function applyTo(target){ const now=mine(), d=diffOf(now,target), maps={c:confir
   d.set.forEach(id=>{ const i=id.indexOf('\u0001'), s=id.slice(0,i), k=id.slice(i+1), v=JSON.parse(JSON.stringify(target.get(id).v));
     if(maps[s]) maps[s][k]=v; else if(sets[s]){ if(sets[s] instanceof Map) sets[s].set(k,v); else sets[s].add(k); } else if(s==='m'){ const q=k.split('\t'); (master[q[0]]=master[q[0]]||[]).push(q[1]); }
     else if(s==='b') addBank.push(bankOf(v)); else if(s==='d') denbaiSet.add(k); else if(s==='p') prevSet.set(v[0],v[1]); else if(s==='v') addCov([v]);
-    else if(s==='n'){ planSnaps=planSnaps.filter(x=>shareSnapKey(x)!==k); addSnap(v); snap=true; }
+    else if(s==='n'){ const o=planSnaps.find(x=>shareSnapKey(x)===k);
+      if(o&&!v.gz&&gzOf(o)&&o.name===v.name&&canon(leanEnt(o.entries))===canon(leanEnt(v.entries))){ v.gz=o.gz; if(!v.chks) v.chks=o.chks; }   // 共有にまだ並びが無いときは、この画面の分を残して次に送る
+      planSnaps=planSnaps.filter(x=>shareSnapKey(x)!==k); addSnap(v); snap=true; }
     else if(s==='t') mergeTokui([v],null); else if(s==='a'){ const j=AI_LOG.findIndex(e=>(e.t||'')+'|'+(e.file||'')===k); if(j>=0) AI_LOG[j]=v; else AI_LOG.push(v); } });
   if(goneBank.size){ bankFiles.forEach(f=>{ f.deposits=f.deposits.filter(x=>!goneBank.has(depKey(x))); }); bankFiles=bankFiles.filter(f=>f.deposits.length); }
   if(addBank.length){ let f=bankFiles.find(x=>x.bank==='共有'); if(!f){ f={name:'（中央共有）入金プール',bank:'共有',deposits:[],dup:0,importedAt:''}; bankFiles.push(f); } f.deposits=f.deposits.concat(addBank); }
@@ -4951,33 +5017,37 @@ function readBank(file){
       const first=(text.split(/\r?\n/).find(l=>l.trim())||'').slice(0,160);
       alert('この銀行CSVを読み取れませんでした：'+file.name+'\n\n先頭行:\n'+first+'\n\n静銀＝「照会口座／入金金額」、島掛＝「お預かり金額」の見出しが必要です。\n書式が違う場合は、この先頭行を担当に伝えてください。');
     }
+    const bc=p.deposits.length?checkBank(text,p):null; if(bc){ impAdd('bank',file.name,p.bank,bc); if(bc.ok===0) impAlert(file.name,bankChkText(bc)); }
     const imp=stampDate();
     // 貯めていく：既に取り込んだ入金（同一キー）は自動で除外して重複させない
     const seen=new Set(); bankFiles.forEach(bf=>bf.deposits.forEach(d=>seen.add(depKey(d))));
     const fresh=p.deposits.filter(d=>{ const k=depKey(d); if(seen.has(k))return false; seen.add(k); d.importedAt=imp; return true; });
     addCov(covOf(file.name,p.deposits));   // 中身が全部取込済みでも、期間は覚える
-    if(fresh.length) bankFiles.push({name:file.name, bank:p.bank, deposits:fresh, dup:p.deposits.length-fresh.length, importedAt:imp});
+    if(fresh.length) bankFiles.push({name:file.name, bank:p.bank, deposits:fresh, dup:p.deposits.length-fresh.length, importedAt:imp, chk:bc||undefined});
     else if(p.deposits.length) alert('この銀行CSVは、すべて取込済み（重複）でした：'+file.name+'（'+p.deposits.length+'件はすでに貯まっています）'); });
 }
 function readPlan(file){
   return file.arrayBuffer().then(buf=>{
-    const x=readXlsx(buf); const cls=classifyPlan(x.grid);
+    const x0=readXlsx(buf), more=otherPlanSheets(buf,x0), many=more.length>0; let dep, pk, pl;
+    for(const x of [x0].concat(more)){ const cls=classifyPlan(x.grid), fname=file.name+(many&&x.sheet?'（'+x.sheet+'）':'');
     if(cls==='得意先'){   // フリガナ付き得意先マスタ＝参照専用（予定スナップにはしない）
       const t=parseTokui(x.grid);
       if(!t.length){ alert('得意先マスタのフリガナ列が読めませんでした：'+file.name); return; }
       mergeTokui(t, file.name); _inPlanSet=null; return;
     }
     const per=detectPeriod(x.grid);   // 中の期間→対象月
-    const pk=per?per.key:'', pl=per?per.label:'';
-    let dep;
+    pk=per?per.key:''; pl=per?per.label:'';
+    const chk=(ent,tag,lab)=>{ const c=checkPlan(x.grid,cls,ent,fname,tag); impAdd('plan',fname,lab,c); if(c.ok===0) impAlert(fname,planChkText(c)); return [c]; };
     if(cls==='土木'){ dep='土木'; const dEnt=parseDoboku(x.grid); const pi=dobokuPeriodInfo(x.grid); const ctag=pi.closeTag||dobokuCloseTag(dEnt); const rng=pi.range;
-      mergeSameMonth({dept:'土木', name:file.name, zip:x.zip, sheetPath:x.sheetPath, sheetXml:x.sheetXml, grid:x.grid, entries:dEnt, pickKoji:parseDobokuPick(x.grid), importedAt:stampDate(), periodKey:pk, periodLabel:pl, closeTag:ctag, closeTags:(ctag?[ctag]:[]), periodRange:rng});
+      mergeSameMonth({dept:'土木', name:fname, chks:chk(dEnt,ctag,'土木 '+(pl||'')+(ctag?' '+ctag+'締め':'')), zip:x.zip, sheetPath:x.sheetPath, sheetXml:x.sheetXml, grid:x.grid, entries:dEnt, pickKoji:parseDobokuPick(x.grid), importedAt:stampDate(), periodKey:pk, periodLabel:pl, closeTag:ctag, closeTags:(ctag?[ctag]:[]), periodRange:rng});
       toast('取込：'+(pl||'')+(ctag?'　'+ctag+'締め':'')+(rng?'（'+rng+'）':'')+' ／ '+dEnt.length+'件');   // 何日分を入れたか即表示
     }   // v2.3 pickKoji=0円工事も候補用に保持／closeTags=取り込んだ締め（ファイル単位・予定額0でも記録）
-    else if(cls==='弥生'){ dep=/営業/.test(file.name)?'営業':/環境/.test(file.name)?'環境':null;
-      if(!dep){ dep = confirm('「'+file.name+'」はどの部門の予定表ですか？\n\nOK ＝ 営業　／　キャンセル ＝ 環境\n（ファイル名に「営業」or「環境」を入れておくと次回から自動判定されます）') ? '営業' : '環境'; }
-      mergeSameMonth({dept:dep, name:file.name, grid:x.grid, entries:parseYayoi(x.grid,dep), importedAt:stampDate(), periodKey:pk, periodLabel:pl}); }
+    else if(cls==='弥生'){ const dq=t=>/営業/.test(t)?'営業':/環境/.test(t)?'環境':null; dep=dq(x.sheet)||dq(file.name);
+      if(!dep){ dep = confirm('「'+fname+'」はどの部門の予定表ですか？\n\nOK ＝ 営業　／　キャンセル ＝ 環境\n（ファイル名に「営業」or「環境」を入れておくと次回から自動判定されます）') ? '営業' : '環境'; }
+      const yEnt=parseYayoi(x.grid,dep);
+      mergeSameMonth({dept:dep, name:fname, chks:chk(yEnt,'',dep+' '+(pl||'')), grid:x.grid, entries:yEnt, importedAt:stampDate(), periodKey:pk, periodLabel:pl}); }
     else { alert('予定表の種類を判別できませんでした：'+file.name); return; }
+    }
     viewMode='予定表'; selDept=dep; selDate=pk?('P'+pk):'latest'; applyPlanSel();   // 取り込んだ部門・対象月を表示（過去は貯まる・予定表/累積→部門→対象月で選べる）
   });
 }
@@ -4994,6 +5064,7 @@ function renderBankFiles(){
   $('runMatch').disabled=!(bankFiles.length && (planDoboku||planYayoi.length));
   saveBank();
   renderLink();
+  renderImpChk();
 }
 function renderPlanFiles(){
   const chips=planSnaps.map(s=>'<span class="fchip"><span class="t'+(s.dept==='土木'?'':' y')+'">'+esc(s.dept)+'</span>'+(s.periodLabel?'<b>'+esc(s.periodLabel)+'</b> ':'')+(s.dept==='土木'?_closeChipLabel(s):'')+esc(s.name)+' <span class="muted">('+s.entries.length+'件'+(s.importedAt?'・取込'+esc(s.importedAt):'')+')</span> <span class="x" data-pdel="'+s.sid+'">×</span></span>');
@@ -5005,6 +5076,7 @@ function renderPlanFiles(){
   $('runMatch').disabled=!(bankFiles.length && (planDoboku||planYayoi.length));
   savePlan();
   renderLink();
+  renderImpChk();
   renderPlanSelector();
   renderCloseMatrix();
 }
@@ -5455,8 +5527,8 @@ function h4Stats(){
   const dbPaid=new Set(); groups.forEach(g=>{ if(isDb(g)) g.plans.forEach(e=>dbPaid.add(_eid(e))); });
   const plan=es.reduce((a,e)=>a+planAmt(e),0);
   let zan=0; es.forEach(e=>{ const id=_eid(e); if(dbPaid.has(id))return; const z=planAmt(e)-(rg.paid[id]||0); if(z>0) zan+=z; });
-  const b4={ok:0,wait:0,part:0,none:0,yet:0}; groups.forEach(g=>{ try{ b4[bucket4(g)]++; }catch(e){} });
-  const late=groups.filter(g=>{ const b=bucket4(g); return b==='none'||b==='part'; }).sort((a,b)=>(b.zan||0)-(a.zan||0)).slice(0,12);
+  const b4={ok:0,wait:0,part:0,none:0}; groups.forEach(g=>{ try{ b4[bucket4(g)]++; }catch(e){} });
+  const late=groups.filter(g=>{ const b=bucket4(g); return b==='none'||b==='part'; }).sort((a,b)=>(isLate(b)-isLate(a))||(b.zan||0)-(a.zan||0)).slice(0,12);
   const rv=h4Review();
   const auto=(results||[]).filter(r=>isDone(r) && resultDepts(r).some(h4InBu)).length;
   const sp=h4Splits();
@@ -5512,7 +5584,7 @@ function renderHome(){
   const pct=S.plan?Math.round(S.paid/S.plan*1000)/10:0;
   h4Count($('h4MtV'),S.paid,v=>'¥'+yen(Math.round(v)));
   h4Count($('h4MtP'),pct,v=>S.plan?v.toFixed(1)+'%':'');
-  $('h4MtS').textContent=S.hasPlan?('回収済 '+S.b4.ok+' ・ 確定待ち '+S.b4.wait+' ・ 一部 '+S.b4.part+' ・ 未入金 '+S.b4.none+' ・ 入金予定日前 '+S.b4.yet):'';
+  $('h4MtS').textContent=S.hasPlan?('回収済 '+S.b4.ok+' ・ 確定待ち '+S.b4.wait+' ・ 一部 '+S.b4.part+' ・ 未入金 '+S.b4.none+''):'';
   // 日ごとの入金（この月1日〜翌月10日）
   const d0=new Date(h4Y,h4M,1), d1=new Date(h4Y,h4M+1,10), days=Math.round((d1-d0)/864e5)+1, sum=new Array(days).fill(0), warn=new Array(days).fill(false);
   if(S.hasPlan) (results||[]).forEach(r=>{ if(r.status==='ignored') return; const ds=resultDepts(r); const mine=ds.some(h4InBu)||(!ds.length&&r.status==='review'); if(!mine) return;
@@ -5561,7 +5633,7 @@ function renderHome(){
   // まだ入っていない大きいもの
   $('h4LateH').textContent='まだ入っていない大きいもの（'+(isDob?'工事ごと':'得意先ごと')+'）';
   $('h4Late').innerHTML=!S.hasPlan?'<li class="h4empty">予定表を入れると出ます</li>':(!S.late.length?'<li class="h4empty">ありません</li>':S.late.map(g=>{ const e=g.plans[0]||{}; const sub=e.type==='土木'?((e.工事名||'')+(e.工事番号?' ・ 工事番号 '+e.工事番号:'')):((e.code?'請求先コード '+e.code+' ・ ':'')+(e.dept||''));
-    const b=bucket4(g); return '<li><span class="co">'+esc(e.請求先||'')+'<small>'+esc(sub)+'</small></span><span class="h4num">'+(b==='part'?'残 ':'')+'¥'+yen(g.zan||0)+'</span><span class="st'+(b==='part'?'':' q')+'">'+(b==='part'?'一部だけ入金':(e.回収予定日?'回収予定 '+esc(_planDateDisp(e.回収予定日)):'まだ入金なし'))+'</span></li>'; }).join(''));
+    const b=bucket4(g); return '<li><span class="co">'+esc(e.請求先||'')+'<small>'+esc(sub)+'</small></span><span class="h4num">'+(b==='part'?'残 ':'')+'¥'+yen(g.zan||0)+'</span><span class="st'+(b==='part'?'':isLate(g)?' late':' q')+'">'+(b==='part'?'一部だけ入金':(e.回収予定日?'予定日 '+esc(_planDateDisp(e.回収予定日)):'未入金'))+'</span></li>'; }).join(''));
   _h4Anim=false;
   try{ renderStatusBar(); }catch(e){}
   try{ requestAnimationFrame(fitHome); }catch(e){}
@@ -5575,7 +5647,7 @@ function renderStatusBar(){ const b=$('h4sb'); if(!b) return;
   const rv=h4Review().length+h4Splits().length, auto=(results||[]).filter(r=>isDone(r)&&resultDepts(r).some(h4InBu)).length;
   const gs=$('gasState'); const share=gs?gs.textContent.replace(/[🟢⚪⚠]/g,'').trim():'';
   b.innerHTML='<span class="bu">'+h4Bu+'</span><span>'+(h4M+1)+'月分</span><span class="hide-sp">銀行 <b>'+dep+'</b> 件</span><span class="hide-sp">予定 <b>'+n+'</b> '+(h4Bu==='土木'?'工事':'件')+'</span><span>自動で消込 <b>'+auto+'</b></span><span class="'+(rv?'w':'')+'">残り <b>'+rv+'</b></span>'
-    +'<span class="r"><span>共有：'+esc(share||'—')+'</span><span>2026-12-16版（改善14）</span></span>'; }
+    +'<span class="r"><span>共有：'+esc(share||'—')+'</span><span>2026-12-16版（改善15）</span></span>'; }
 /* ホームの背景を下の帯の上まで伸ばす（画面が縦に長くても白く余らない） */
 function fitHome(){ const p=$('pane-home'); if(!p||!p.classList.contains('on')) return; p.style.minHeight='';
   const L=$('h4Late'); const lis=L?[...L.children]:[]; lis.forEach((li,i)=>{ li.style.display=i<3?'':'none'; });   // まず3件
@@ -5724,6 +5796,8 @@ function wlChecks(ym,S){ const c=[], y=+ym.slice(0,4), m=+ym.slice(4), add=(s,t,
   add(S.rest.length?'ng':'ok',S.rest.length?'行き先が決まっていない入金が '+S.rest.length+'件あります':'行き先が決まっていない入金はありません','',S.rest.length?'review':'');
   const gaps=bankGaps(new Date(y,m-1,1),new Date(y,m,0)); add(gaps.length?'wn':'ok',gaps.length?'銀行の明細が入っていない日があります':'銀行の明細は、平日がすべて入っています',gaps.map(g=>g.label+' '+g.spans.map(s=>_md(s[0])+(+s[0]===+s[1]?'':'〜'+_md(s[1]))).join('、')).join('／'));
   const kn=S.orp.filter(knownPayee); if(kn.length) add('wn','相手は分かるのに、予定表に請求がない入金が '+kn.length+'件あります',kn.slice(0,5).map(r=>r.d.name+' ¥'+yen(r.d.amount)).join('、')+(kn.length>5?' ほか':'')+(Object.keys(H4_DEPTS).some(b=>b!==h4Bu&&!planSnaps.some(s=>H4_DEPTS[b].indexOf(s.dept)>=0))?'。もう一方の部の予定表を入れると、その部の分は減ります':''),'orphan');
+  const cs=planSnaps.filter(s=>H4_DEPTS[h4Bu].indexOf(s.dept)>=0&&s.periodKey&&s.periodKey<=ym&&(y*12+m)-((+s.periodKey.slice(0,4))*12+(+s.periodKey.slice(4)))<=2).flatMap(s=>(s.chks||[]).map(c=>({s:s,c:c}))), bad=cs.filter(x=>x.c.ok===0), good=cs.filter(x=>x.c.ok===1);
+  if(bad.length) add('wn','元のExcelと合計が合わない予定表が '+bad.length+'つあります',bad.map(x=>x.s.dept+' '+(x.s.periodLabel||'')+' '+x.c.f).join('、')); else if(good.length) add('ok','予定表の合計は、元のExcelと合っています',good.length+'つを照らしました。'+(cs.length>good.length?'総合計の行がない '+(cs.length-good.length)+'つは照らせていません。':''));
   if(S.held.length) add('wn','保留のままの入金が '+S.held.length+'件あります','締めたあとも、保留に残ります。','held');
   if(h4Bu==='土木'){ const N=buildNeoCsv(true), csv=N.rows.filter(v=>normDate(v[1]).replace(/\D/g,'').slice(0,6)===ym&&v[11]==='振込').reduce((a,v)=>a+(+v[12]),0); let want=0, had=0, prev=0;
     S.done.forEach(r=>{ if(r.status==='matched'){ if(!r.entry||r.entry.type!=='土木') return; if(r.entry.settled) had+=r.d.amount; want+=r.d.amount; return; } if(!isMulti(r)) return; const mc=multiConfirm[r.key], es=entriesByEids(mc.combo), dist=multiDistDed(mc); if(!es.some(e=>e.type==='土木')) return; want+=r.d.amount; prev+=Math.max(0,mc.prev||0); es.forEach(e=>{ if(e.type!=='土木'||e.settled) had+=planAmt(e)-(dist[_eid(e)]||0); }); });
