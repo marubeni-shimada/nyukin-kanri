@@ -1063,6 +1063,9 @@ body{padding-bottom:30px}
 .wllist h4{margin:0;padding:14px 16px 6px;font-size:12.5px;font-weight:700;color:var(--muted)}
 .wlitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;width:100%;text-align:left;border:0;border-left:4px solid transparent;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;padding:9px 14px 9px 12px;cursor:pointer}
 .wlitem:hover{background:color-mix(in srgb,var(--h4ac) 5%,transparent)}
+.wlitem:active{background:color-mix(in srgb,var(--h4ac) 18%,transparent)}
+#wlWork .wlright .btn:active,#wlWork .wlsub:active{filter:brightness(.88)}
+#wlWork button,#wlWork [data-pickeid]{touch-action:manipulation}
 .wlitem.on{background:color-mix(in srgb,var(--h4ac) 11%,transparent);border-left-color:var(--h4ac)}
 .wlitem .n{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wlitem .a{font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
@@ -1131,7 +1134,7 @@ body{padding-bottom:30px}
 <body>
 <header class="h4tb">
   <div class="h4tb-in">
-    <div class="h4logo"><i></i>入金消込 <span class="h4ver">2026-12-16版（改善15）</span></div>
+    <div class="h4logo"><i></i>入金消込 <span class="h4ver">2026-12-17版（改善16）</span></div>
     <div class="h4mon"><button id="h4Prev" aria-label="前の月">‹</button><div class="h4ml"><b id="h4MText">—</b><span class="h4mb" id="h4MBadge">今月</span></div><button id="h4Next" aria-label="次の月">›</button></div>
     <span class="h4sp"></span>
     <button class="h4help" id="helpBtn">？ 使い方</button>
@@ -4948,11 +4951,16 @@ function applyTo(target){ const now=mine(), d=diffOf(now,target), maps={c:confir
   if(addBank.length){ let f=bankFiles.find(x=>x.bank==='共有'); if(!f){ f={name:'（中央共有）入金プール',bank:'共有',deposits:[],dup:0,importedAt:''}; bankFiles.push(f); } f.deposits=f.deposits.concat(addBank); }
   dropNg(); if(snap&&planSnaps.length) applyPlanSel(); else if(snap){ planDoboku=null; planYayoi=[]; applyPlanSel(); }
   return d.set.length+d.del.length; }
-function typing(){ const a=document.activeElement; return !!(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&!/^(button|checkbox|radio|file|hidden)$/.test(a.type||'')); }
+let _press=false;
+function typing(){ const a=document.activeElement; return _press||!!(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&!/^(button|checkbox|radio|file|hidden)$/.test(a.type||'')); }
 function saveAllLocal(){ try{ saveMasterLocal(); saveConfirmed(); }catch(e){} saveNameCk(); saveBank(); saveSplit(); saveMulti(); savePlan(); savePrev(); saveDenbai(); saveAiLog(); saveIgnore(); saveIgnoreNames(); saveHold(); saveNoAuto(); try{ localStorage.setItem('nyukin_closed',JSON.stringify(closedM)); }catch(e){} try{ localStorage.setItem('nyukin_bankcov',JSON.stringify(bankCov)); }catch(e){} }
 function drawShared(n){ if(typing()){ _needDraw=(_needDraw||0)+n; return; }   // 入力の途中では画面を描き直さない
   _needDraw=null; renderMaster(); renderBankFiles(); renderPlanFiles(); if(!bankFiles.length||!(planDoboku||planYayoi.length)) results=[]; render(); autoMatch(); toast('ほかの人の変更を取り込みました（'+n+'件）'); }
-document.addEventListener('focusout',()=>setTimeout(()=>{ if(_needDraw&&!typing()) drawShared(_needDraw); },60));
+const drawWait=()=>setTimeout(()=>{ if(_needDraw&&!typing()) drawShared(_needDraw); },60);
+document.addEventListener('focusout',drawWait);
+document.addEventListener('pointerdown',()=>{ _press=true; },true);
+['pointerup','pointercancel','dragend'].forEach(t=>document.addEventListener(t,()=>{ setTimeout(()=>{ _press=false; },0); drawWait(); },true));
+window.addEventListener('blur',()=>{ _press=false; });
 /* 同じ入金を、ほかの人も変えていたときに知らせる（内容は、あとから保存したこの画面のもの） */
 function tellClash(was,base,sent){ const ks=[...new Set((was||[]).filter(w=>{ const id=w[0]+'\u0001'+w[1], b=base.get(id), m=sent.get(id), c=w[2]==null?'':canon(w[2]); return c!==(b?b.c:'')&&c!==(m?m.c:''); }).map(w=>w[1]))]; if(!ks.length) return;
   const nm=k=>{ const r=results.find(x=>x.key===k); return r?r.d.name+' ¥'+yen(r.d.amount):k; };
@@ -5647,7 +5655,7 @@ function renderStatusBar(){ const b=$('h4sb'); if(!b) return;
   const rv=h4Review().length+h4Splits().length, auto=(results||[]).filter(r=>isDone(r)&&resultDepts(r).some(h4InBu)).length;
   const gs=$('gasState'); const share=gs?gs.textContent.replace(/[🟢⚪⚠]/g,'').trim():'';
   b.innerHTML='<span class="bu">'+h4Bu+'</span><span>'+(h4M+1)+'月分</span><span class="hide-sp">銀行 <b>'+dep+'</b> 件</span><span class="hide-sp">予定 <b>'+n+'</b> '+(h4Bu==='土木'?'工事':'件')+'</span><span>自動で消込 <b>'+auto+'</b></span><span class="'+(rv?'w':'')+'">残り <b>'+rv+'</b></span>'
-    +'<span class="r"><span>共有：'+esc(share||'—')+'</span><span>2026-12-16版（改善15）</span></span>'; }
+    +'<span class="r"><span>共有：'+esc(share||'—')+'</span><span>2026-12-17版（改善16）</span></span>'; }
 /* ホームの背景を下の帯の上まで伸ばす（画面が縦に長くても白く余らない） */
 function fitHome(){ const p=$('pane-home'); if(!p||!p.classList.contains('on')) return; p.style.minHeight='';
   const L=$('h4Late'); const lis=L?[...L.children]:[]; lis.forEach((li,i)=>{ li.style.display=i<3?'':'none'; });   // まず3件
@@ -5728,6 +5736,17 @@ document.addEventListener('drop',e=>{ const t=e.target.closest&&e.target.closest
   if(s==='tsuchi'){ try{ readTsuchiFromHome([...fs]); }catch(_){} return; }
   const inp=$(s==='bank'?'fileBank':'filePlan'); try{ inp.files=fs; inp.dispatchEvent(new Event('change')); }catch(err){ alert('このブラウザではドラッグで渡せませんでした。ボタンから選んでください'); } });
 /* ツールの画面更新のたびにホームも更新（数字が常に同じになるように） */
+/* （改善16）消し込み画面の中を押したときは、見えていない画面を後回しにして先に返事をする。
+   後回しの分は、手が止まったとき（0.35秒）か、ほかの場所を押したときに描く */
+const _lz={on:false,set:new Set(),t:null,fn:{c:renderCollect,l:renderLink,h:renderHome},
+  seen:{c:()=>wlView==='claims',l:()=>$('pane-meigi').classList.contains('on'),h:()=>$('pane-home').classList.contains('on')}};
+function lzRun(k){ if(_lz.on&&!_lz.seen[k]()){ _lz.set.add(k); clearTimeout(_lz.t); _lz.t=setTimeout(lzStep,350); return; } _lz.set.delete(k); return _lz.fn[k](); }
+function lzOne(){ const k=_lz.set.values().next().value; if(!k) return; _lz.set.delete(k); try{ _lz.fn[k](); }catch(e){ console.error(k,e); } }
+function lzStep(){ lzOne(); if(_lz.set.size) _lz.t=setTimeout(lzStep,30); }
+function lzFlush(){ clearTimeout(_lz.t); _lz.on=false; while(_lz.set.size) lzOne(); }
+renderCollect=function(){ return lzRun('c'); }; renderLink=function(){ return lzRun('l'); }; renderHome=function(){ return lzRun('h'); };
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#resBody,#resTabs')){ _lz.on=true; setTimeout(()=>{ _lz.on=false; },0); } else if(_lz.set.size) lzFlush(); },true);
+{ const sp=window._showPane; window._showPane=function(p){ lzFlush(); return sp(p); }; }
 const _h4Render=render; render=function(){ const r=_h4Render.apply(this,arguments); try{ renderHome(); }catch(e){ console.error('home',e); } return r; };
 const _h4RBF=renderBankFiles; renderBankFiles=function(){ const r=_h4RBF.apply(this,arguments); try{ renderHome(); }catch(e){} return r; };
 const _h4RPF=renderPlanFiles; renderPlanFiles=function(){ const r=_h4RPF.apply(this,arguments); try{ renderHome(); }catch(e){} return r; };
@@ -5749,15 +5768,33 @@ $('resBody').addEventListener('click',e=>{ const o=e.target.closest('[data-dedop
   saveConfirmed(); scheduleSync(); runMatch(); toast('差額の理由を保存しました'); });
 function wlHand(r){ const m=multiConfirm[r.key]; if(isMulti(r)) return !!(m&&m.done&&!m.auto); return isShared(r)||(!!confirmed[r.key]&&!r.auto); }   // 人が押して決めたか
 function wlClean(root){ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ const t=n.nodeValue.replace(/[\u{1F300}-\u{1FAFF}\u{2705}\u{274C}\u{2753}\u{26A0}\u{2699}\u{FE0F}]+\s*/gu,''); if(t!==n.nodeValue) n.nodeValue=t; } }
-function wlShow(v){ wlView=v; document.querySelectorAll('#pane-shokomi .wlnav button').forEach(b=>{ const on=b.dataset.wl===v; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
+function wlShow(v){ if(v!=='work') lzFlush(); wlView=v; document.querySelectorAll('#pane-shokomi .wlnav button').forEach(b=>{ const on=b.dataset.wl===v; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
   [['work','wlWork'],['claims','tabCollect'],['close','wlClose']].forEach(x=>$(x[1]).classList.toggle('on',x[0]===v)); if(v==='close') wlCloseDraw(); }
 function wlTab(t){ resTab=t; document.querySelectorAll('#resTabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t)); wlShow('work'); render(); }
 function wlHint(r){ const b=bestCand(r); if(r.dedc) return r.dedc[0].part?'一部だけの入金かも':'差 ¥'+yen(r.dedc[0].gap); if(isShared(r)) return '部門またぎ'; if(isMulti(r)) return 'まとめ払い'; if(looksExcluded(r)) return '対象外かも';
   if(b) return b.near?'差 ¥'+yen(planAmt(b.e)-r.d.amount):'金額ぴったり'; return {noinv:'合う請求なし',multi:'候補が複数',matome:'まとめ払い'}[reviewGroup(r).k]||'相手が不明'; }
 function wlItem(k,name,amt,d,h){ return '<button type="button" class="wlitem'+(k===wlKey?' on':'')+'" data-wlk="'+esc(k)+'"'+(k===wlKey?' aria-current="true"':'')+'><span class="n">'+esc(name)+'</span><span class="a">¥'+yen(amt)+'</span><span class="d">'+esc(d)+'</span><span class="h">'+esc(h)+'</span></button>'; }
+let _wlSig='', _wlAt=-1e9, _wlSig1='';   // 一覧の中身が入れ替わった時刻
+$('resBody').addEventListener('click',e=>{ if(!e.detail) return; if(e.detail===1) { if(e.timeStamp-_wlAt>=400){ _wlSig1=_wlSig; return; } } else if(_wlSig===_wlSig1) return;
+  if(e.target.closest('[data-wlk],[data-wlback],[data-wlgo],select,input,label,summary')||!e.target.closest('button,a,[data-pickeid]')) return; e.stopImmediatePropagation(); e.preventDefault(); },true);
+let _wlc=null;   // 今の左右の中身（選び直すときに使い回す）
+function wlRight(){
+  const {sp,list,Rt,tw,sw}=_wlc, i=_wlc.keys.indexOf(wlKey); if(_wlc.back){ _wlc.back(); _wlc.back=null; } [tw,sw].forEach(x=>{ if(x) x.querySelectorAll('.wlsel').forEach(y=>y.classList.remove('wlsel')); });
+  const s=sp.find(x=>x.k===wlKey), r=s?null:list[i-sp.length];
+  const back='<button type="button" class="wlsub wlback" data-wlback>一覧へ戻る</button>';
+  if(s){ const c=s.c.combos[0]; Rt.innerHTML=back+'<div class="wlhead"><span class="w">'+esc(c.members[0].d.name)+'</span><span class="y">¥'+yen(c.sum)+'</span><span class="m">'+c.members.length+'本の入金を足すと、請求1件とぴったりです</span></div>';
+    if(sw){ const hd=sw.querySelector('.sphd'); if(hd) hd.remove(); sw.querySelectorAll('.spcard').forEach(x=>{ const g=x.querySelector('[data-splitgo]'); if(g&&+g.dataset.splitgo.split('|')[0]===s.i) x.classList.add('wlsel'); }); Rt.appendChild(sw); } }
+  else { Rt.innerHTML=back+'<div class="wlhead"><span class="w">'+esc(r.d.name)+'</span><span class="y">¥'+yen(r.d.amount)+'</span><span class="m">'+esc(normDate(r.d.date))+'　'+esc(r.d.bank)+'　'+esc(r.reason||'')+'</span></div>';
+    if(tw){ let n=-1, cur=null; [...tw.querySelector('tbody').children].forEach(tr=>{ if(tr.classList.contains('grphead')) return; if(!tr.classList.contains('detail')) n++; if(n===i-sp.length){ tr.classList.add('wlsel'); if(!tr.classList.contains('detail')) cur=tr; } });
+      const ai=cur&&cur.querySelector('[data-aiprev]'); if(ai){ const p=ai.parentNode, nx=ai.nextSibling; _wlc.back=()=>p.insertBefore(ai,nx&&nx.parentNode===p?nx:null); Rt.querySelector('.wlhead').appendChild(ai); } Rt.appendChild(tw); const ma=cur&&cur.querySelector('.moreact'); if(ma) ma.open=true;
+      [['[data-prevbtn]','前の月の請求に付ける'],['[data-ign]','この入金だけ対象外'],['[data-ignlearn]','この名前は今後も対象外']].forEach(x=>{ const b=cur&&cur.querySelector(x[0]); if(b) b.textContent=x[1]; }); } }
+}
+function wlPick(k){ if(!_wlc||!_wlc.Rt.isConnected||_wlc.keys.indexOf(k)<0) return false; wlKey=k; wlIdx=_wlc.keys.indexOf(k);
+  document.querySelectorAll('#resBody .wlitem').forEach(x=>{ const on=x.dataset.wlk===k; x.classList.toggle('on',on); if(on) x.setAttribute('aria-current','true'); else x.removeAttribute('aria-current'); });
+  wlRight(); wlClean(_wlc.Rt.querySelector('.wlhead')); return true; }
 /* render() の最後に呼ばれる。list＝今の表に出ている入金（並び順どおり） */
 function wlDraw(list){
-  const body=$('resBody'); body.classList.remove('wlmd'); wlClean(body); $('wlN').textContent=String(h4Review().length+h4Splits().length); if(wlView==='close') wlCloseDraw();
+  const body=$('resBody'); { const g=resTab+'|'+_splitLast.map(c=>c.gk).join()+'|'+list.map(r=>r.key).join(); if(g!==_wlSig){ _wlSig=g; _wlAt=performance.now(); } } body.classList.remove('wlmd'); wlClean(body); $('wlN').textContent=String(h4Review().length+h4Splits().length); if(wlView==='close') wlCloseDraw();
   if(resTab!=='review'||!results.length) return;
   const sp=_splitLast.map((c,i)=>({k:'sp:'+c.gk,c:c,i:i})), keys=sp.map(x=>x.k).concat(list.map(r=>r.key));
   if(!keys.length){ body.innerHTML='<div class="wldone"><h3>残りはありません</h3><p>すべての入金の行き先が決まりました。</p><button type="button" class="wlgo" data-wlgo="close">合わせて締める</button></div>'; return; }
@@ -5769,19 +5806,12 @@ function wlDraw(list){
   // 右
   const L=document.createElement('div'); L.className='wllist'; L.innerHTML=h;
   const Rt=document.createElement('div'); Rt.className='wlright'; const tw=body.querySelector(':scope > .twrap'), sw=body.querySelector(':scope > .spwrap');
-  const s=sp.find(x=>x.k===wlKey), r=s?null:list[i-sp.length];
-  const back='<button type="button" class="wlsub wlback" data-wlback>一覧へ戻る</button>';
-  if(s){ const c=s.c.combos[0]; Rt.innerHTML=back+'<div class="wlhead"><span class="w">'+esc(c.members[0].d.name)+'</span><span class="y">¥'+yen(c.sum)+'</span><span class="m">'+c.members.length+'本の入金を足すと、請求1件とぴったりです</span></div>';
-    if(sw){ const hd=sw.querySelector('.sphd'); if(hd) hd.remove(); sw.querySelectorAll('.spcard').forEach(x=>{ const g=x.querySelector('[data-splitgo]'); if(g&&+g.dataset.splitgo.split('|')[0]===s.i) x.classList.add('wlsel'); }); Rt.appendChild(sw); } }
-  else { Rt.innerHTML=back+'<div class="wlhead"><span class="w">'+esc(r.d.name)+'</span><span class="y">¥'+yen(r.d.amount)+'</span><span class="m">'+esc(normDate(r.d.date))+'　'+esc(r.d.bank)+'　'+esc(r.reason||'')+'</span></div>';
-    if(tw){ let n=-1, cur=null; [...tw.querySelector('tbody').children].forEach(tr=>{ if(tr.classList.contains('grphead')) return; if(!tr.classList.contains('detail')) n++; if(n===i-sp.length){ tr.classList.add('wlsel'); if(!tr.classList.contains('detail')) cur=tr; } });
-      const ai=cur&&cur.querySelector('[data-aiprev]'); if(ai) Rt.querySelector('.wlhead').appendChild(ai); Rt.appendChild(tw); const ma=cur&&cur.querySelector('.moreact'); if(ma) ma.open=true;
-      [['[data-prevbtn]','前の月の請求に付ける'],['[data-ign]','この入金だけ対象外'],['[data-ignlearn]','この名前は今後も対象外']].forEach(x=>{ const b=cur&&cur.querySelector(x[0]); if(b) b.textContent=x[1]; }); } }
+  _wlc={sp:sp,list:list,keys:keys,Rt:Rt,tw:tw,sw:sw,back:null}; wlRight();
   body.querySelectorAll(':scope > *').forEach(x=>x.remove()); body.classList.add('wlmd'); body.appendChild(L); body.appendChild(Rt); L.scrollTop=wlTop;
   const on=L.querySelector('.wlitem.on'); if(on&&(on.offsetTop<L.scrollTop||on.offsetTop+on.offsetHeight>L.scrollTop+L.clientHeight)) L.scrollTop=Math.max(0,on.offsetTop-60);
   L.addEventListener('scroll',()=>{ wlTop=L.scrollTop; },{passive:true});
 }
-$('resBody').addEventListener('click',e=>{ const it=e.target.closest('[data-wlk]'); if(it){ wlKey=it.dataset.wlk; $('resBody').classList.add('wlopen'); render(); const a=document.querySelector('.wlitem.on'); if(a&&a.offsetParent) a.focus({preventScroll:true}); return; }
+$('resBody').addEventListener('click',e=>{ const it=e.target.closest('[data-wlk]'); if(it){ wlKey=it.dataset.wlk; $('resBody').classList.add('wlopen'); if(!wlPick(wlKey)) render(); const a=document.querySelector('.wlitem.on'); if(a&&a.offsetParent){ a.focus({preventScroll:true}); a.scrollIntoView({block:'nearest'}); } return; }
   if(e.target.closest('[data-wlback]')){ $('resBody').classList.remove('wlopen'); return; } const g=e.target.closest('[data-wlgo]'); if(g) wlShow(g.dataset.wlgo); });
 $('resBody').addEventListener('keydown',e=>{ if(!e.target.closest('.wlitem')||(e.key!=='ArrowDown'&&e.key!=='ArrowUp')) return; e.preventDefault(); const a=[...document.querySelectorAll('.wlitem')], j=a.findIndex(x=>x.dataset.wlk===wlKey)+(e.key==='ArrowDown'?1:-1); if(a[j]) a[j].click(); });
 /* ---- 合わせて締める ---- */
