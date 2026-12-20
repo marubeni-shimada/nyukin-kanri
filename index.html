@@ -1869,6 +1869,7 @@ function normKana(s){   // NFKC・空白/法人格/(カ)略記/括弧以降を�
   s=s.replace(/[\(（].*$/,'');           // 残る括弧以降（(カ・支店・部署名など）
   s=s.replace(/^(カブ|ユウ|ゴウ)/,'').replace(/(カブ|ユウ|ゴウ)$/,'');   // 法人格のカナ表記(株=カブ/有=ユウ/合=ゴウ)を前後から除去
   s=s.replace(/[ァィゥェォッャュョヮヵヶ]/g,c=>_SMALLK[c]||c);
+  s=s.replace(/ニツポン/g,'ニホン');   // （改善17）日本＝ニッポン/ニホンの読みゆれ
   return s.toUpperCase();
 }
 function _kbits(s){   // 社名に含まれるカタカナ/英字を読み片として取り出す（長音/小書き統一・4文字以上）＝名寄せルール①
@@ -1942,7 +1943,9 @@ function _resolveByTokui(name){   // 銀行名義→得意先マスタ→請求�
   if(!hits.length) return [];
   const kanjis=[...new Set(hits.map(h=>h.kanji))];
   const inp=inPlanSet(); const inPlan=kanjis.filter(k=>inp.has(normPayee(k)));
-  return inPlan.length?inPlan:kanjis;
+  if(inPlan.length) return inPlan;
+  try{ const cks=new Set(kanjis.map(corpKey).filter(Boolean)); if(cks.size){ const sib=[...new Set(matchEntries().map(e=>e.請求先).filter(p=>cks.has(corpKey(p))))]; if(sib.length) return sib; } }catch(_){}   // （改善17）支店ちがい（例：東亜道路工業㈱→東亜道路工業㈱静岡営業所）
+  return kanjis;
 }
 
 /* ===== （改善 2026-12-15）名前の似かたチェック：金額だけで違う会社に決めない ===== */
@@ -4359,7 +4362,7 @@ function dueOf(e){   // 請求の入金予定日（Date）。土木＝回収予�
       else { const s=String(v); let m=s.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
         if(m) d=new Date(+m[1],+m[2]-1,+m[3]);
         else { m=s.match(/(\d{1,2})\D+(\d{1,2})/); if(m){ let yy=py; if(pm && +m[1]<pm) yy++; d=new Date(yy,+m[1]-1,+m[2]); } } } } }
-  else if(pk){ d=new Date(py,pm+1,0); }
+  else if(pk){ d=new Date(py,pm,0); }   // （改善17）弥生の『〇月度』は回収する月＝その月の末（前は翌月末にしていて、月初の入金が45日を超え自動にならなかった）
   return d;
 }
 const _MAINBANK=['静銀','島掛'];
