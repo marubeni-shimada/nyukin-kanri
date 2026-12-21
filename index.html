@@ -1134,7 +1134,7 @@ body{padding-bottom:30px}
 <body>
 <header class="h4tb">
   <div class="h4tb-in">
-    <div class="h4logo"><i></i>入金消込 <span class="h4ver">2026-12-17版（改善16）</span></div>
+    <div class="h4logo"><i></i>入金消込 <span class="h4ver">2026-12-21版</span></div>
     <div class="h4mon"><button id="h4Prev" aria-label="前の月">‹</button><div class="h4ml"><b id="h4MText">—</b><span class="h4mb" id="h4MBadge">今月</span></div><button id="h4Next" aria-label="次の月">›</button></div>
     <span class="h4sp"></span>
     <button class="h4help" id="helpBtn">？ 使い方</button>
@@ -5658,7 +5658,7 @@ function renderStatusBar(){ const b=$('h4sb'); if(!b) return;
   const rv=h4Review().length+h4Splits().length, auto=(results||[]).filter(r=>isDone(r)&&resultDepts(r).some(h4InBu)).length;
   const gs=$('gasState'); const share=gs?gs.textContent.replace(/[🟢⚪⚠]/g,'').trim():'';
   b.innerHTML='<span class="bu">'+h4Bu+'</span><span>'+(h4M+1)+'月分</span><span class="hide-sp">銀行 <b>'+dep+'</b> 件</span><span class="hide-sp">予定 <b>'+n+'</b> '+(h4Bu==='土木'?'工事':'件')+'</span><span>自動で消込 <b>'+auto+'</b></span><span class="'+(rv?'w':'')+'">残り <b>'+rv+'</b></span>'
-    +'<span class="r"><span>共有：'+esc(share||'—')+'</span><span>2026-12-17版（改善16）</span></span>'; }
+    +'<span class="r"><span>共有：'+esc(share||'—')+'</span><span>2026-12-21版</span></span>'; }
 /* ホームの背景を下の帯の上まで伸ばす（画面が縦に長くても白く余らない） */
 function fitHome(){ const p=$('pane-home'); if(!p||!p.classList.contains('on')) return; p.style.minHeight='';
   const L=$('h4Late'); const lis=L?[...L.children]:[]; lis.forEach((li,i)=>{ li.style.display=i<3?'':'none'; });   // まず3件
