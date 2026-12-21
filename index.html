@@ -1955,8 +1955,11 @@ function kanaOfPayee(p){
   return _kbk[normPayee(p)]||[];
 }
 function _lcsK(a,b){ let best=0; for(let i=0;i<a.length;i++) for(let j=0;j<b.length;j++){ let k=0; while(i+k<a.length&&j+k<b.length&&a[i+k]===b[j+k]) k++; if(k>best) best=k; } return best; }
+function _leadK(p){   // （改善19）会社名の先頭のカナ・英字（例：ソーアイ造園㈱→ソアイ、エンドー工設→エンド）
+  const t=String(p||'').normalize('NFKC').replace(/株式会社|有限会社|合同会社|\((株|有|名|医)\)|\s/g,''); const m=t.match(/^([ァ-ヴー]{3,}|[A-Za-z]{3,})/); const k=m?normKana(m[1]):''; return k.length>=3?k:''; }
 function nameRel(depName,payee){   // 'like'＝似ている／'unlike'＝はっきり違う／'unknown'＝請求先の読みが分からない
   const a=_deacK(normKana(depName));
+  const ld=_deacK(_leadK(payee)); if(ld && a.indexOf(ld)===0) return 'like';
   const ks=kanaOfPayee(payee).concat(_kbits(payee)).map(k=>_deacK(k)).filter(k=>k&&k.length>=2);
   if(a.length<2 || !ks.length) return 'unknown';
   const ok=ks.some(k=> k===a || k.indexOf(a)>=0 || a.indexOf(k)>=0 || _lcsK(a,k)>=Math.min(4,Math.max(2,Math.min(a.length,k.length)-1)));
@@ -2100,7 +2103,7 @@ function runMatch(){
   try{ const _sd=new Set(); const _ents=entries;
     bankFiles.forEach(bf=>bf.deposits.forEach(d=>{ const k=depKey(d); if(_sd.has(k)) return; _sd.add(k);
       if(ignoreSet.has(k)||ignoreNames.has(normName(d.name))||prevSet.has(k)||holdSet.has(k)||confirmed[k]) return;
-      _ents.forEach(e=>{ if(amtMatch(e,d.amount) || (tolOK(d.amount,planAmt(e)) && (planAmt(e)-d.amount)<=FEEMAX)){ const id=_eid(e); demand[id]=(demand[id]||0)+1; } });
+      _ents.forEach(e=>{ if((amtMatch(e,d.amount) || (tolOK(d.amount,planAmt(e)) && (planAmt(e)-d.amount)<=FEEMAX)) && !nameClash(d.name,e.請求先)){ const id=_eid(e); demand[id]=(demand[id]||0)+1; } });
     })); }catch(_dm){}
   const alone=e=>(demand[_eid(e)]||0)<=1;   // この請求を欲しがっている入金が1本だけ   // 🅐 少額手数料差の自動採用は絶対額でこの範囲まで（銀行手数料/少額協力費）
   const seen=new Set();
@@ -2177,7 +2180,8 @@ function runMatch(){
     // ② 自動確定（リスク許容）：名前が特定できた相手で、まとめ払いの組合せが一つに決まるなら自動で消込（誤りは「戻す」で取消せる）
     if(multi && !multiConfirm[key] && !stop){
       const poolPayees=new Set((multi.cross? entriesByEids(multi.poolEids):pool).map(e=>normPayee(e.請求先)));
-      const decisive=multi.combos.length===1 && multi.kind==='exact';   // （改善11）差額がある時は自動にしない＝控除か、まだ入っていないのかは人が決める
+      const _c0=multi.combos[0]||[], _gap=_c0.reduce((a,e)=>a+planAmt(e),0)-d.amount;
+      const decisive=multi.combos.length===1 && (multi.kind==='exact' || (_gap>0 && _gap<=FEEMAX && _c0.every(e=>e.type==='弥生')));   // （改善11）差額がある時は自動にしない＝控除か、まだ入っていないのかは人が決める
       //   // （改善 2026-12-15）合う組合せが1通りの時だけ自動。2通り以上は人が選ぶ
       if(poolPayees.size===1 && decisive){
         const comboEids=(multi.combos[0]||[]).map(_eid);
