@@ -925,6 +925,8 @@ body:has(#pane-home.on.h4wait) .h4mon,body:has(#pane-home.on.h4wait) #h4sb>*{vis
 @keyframes h4spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.h4spin{animation-duration:4s}}
 .h4mcs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.h4cl{display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px;margin:0 0 8px;font-size:12px;color:var(--hk2)} .h4cl.due{background:#fff;border:1.5px solid var(--hw);border-radius:8px;padding:9px 12px} .h4cl b{font-size:14px;color:var(--hw)} .h4cl.due span{flex:1;min-width:200px}
+#pane-torikomi .cvnext{font-size:11.5px;color:var(--tkmuted);font-variant-numeric:tabular-nums}
 .h4mc{font:inherit;font-size:12px;line-height:1.5;padding:1px 7px;border-radius:4px;border:1px solid #bcd9c8;background:#edf6f0;color:#22603f;cursor:pointer}
 .h4mc.no{border-color:#e6b78f;background:#fdf1e5;color:#99460f}
 .h4mc.on{font-weight:700;box-shadow:inset 0 0 0 1px currentColor}
@@ -5102,6 +5104,37 @@ function fiscalOf(periodKey){ const m=String(periodKey||'').match(/^(\d{4})(\d{2
   const y=+m[1], mo=+m[2]; const endY = mo>=7 ? y+1 : y;   // 7〜12月は翌年6月で締める期
   return { endY, key:'FY'+endY, label:endY+'年6月期', span:String(endY-1).slice(2)+'年7月〜'+String(endY).slice(2)+'年6月' };
 }
+/* 締めの日に合わせて「今日入れる予定表」を出す。まだ来ていない締めは足りないと言わない（土木だけ・直近の4つの締めを見る） */
+function closeToday(){ const d=new Date(); d.setHours(0,0,0,0); return d; }
+/* 祝日（計算で出す）：決まった日・第N月曜・春分秋分・振替休日・祝日にはさまれた日 */
+function _hol0(d){ const y=d.getFullYear(), m=d.getMonth()+1, n=d.getDate(), k=m+'/'+n;
+  if(['1/1','2/11','2/23','4/29','5/3','5/4','5/5','8/11','11/3','11/23'].indexOf(k)>=0) return true;
+  if(d.getDay()===1){ const w=Math.ceil(n/7); if((m===1&&w===2)||(m===7&&w===3)||(m===9&&w===3)||(m===10&&w===2)) return true; }
+  const q=y-1980, l=Math.floor(q/4); return (m===3&&n===Math.floor(20.8431+0.242194*q-l))||(m===9&&n===Math.floor(23.2488+0.242194*q-l)); }
+function _dayAdd(d,n){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n); }
+function isOffDay(d){ if(d.getDay()===0||d.getDay()===6||_hol0(d)) return true;
+  if(_hol0(_dayAdd(d,-1))&&_hol0(_dayAdd(d,1))) return true;
+  for(let p=_dayAdd(d,-1);_hol0(p);p=_dayAdd(p,-1)) if(p.getDay()===0) return true;
+  return false; }
+function nextWorkDay(d){ while(isOffDay(d)) d=_dayAdd(d,1); return d; }   // 休みなら次の営業日
+function closeDate(tag,y,m){ return tag==='1-末'?new Date(y,m+1,0):new Date(y,m,+tag.split('-')[1]); }   // m=0〜11
+function closeInfo(tag,y,m){ const end=closeDate(tag,y,m), st=tag==='1-末'?new Date(y,m,1):new Date(y,m-1,+tag.split('-')[0]); const md=d=>(d.getMonth()+1)+'/'+d.getDate();
+  const due=nextWorkDay(end); return {tag, end, due, dueDay:md(due), moved:+due!==+end, key:''+end.getFullYear()+('0'+(end.getMonth()+1)).slice(-2), name:tag==='1-末'?'末締め':tag.split('-')[1]+'日締め', day:md(end), range:md(st)+'〜'+md(end)}; }
+function closeWho(tag){   // これまでの予定表から、その締めの会社名
+  const s=new Set(); planSnaps.forEach(p=>{ if(p.dept==='土木') (p.entries||[]).forEach(e=>{ if(closeTagOf(e.締日)===tag) s.add(String(e.請求先).replace(/㈱|㈲|株式会社|有限会社/g,'').trim()); }); });
+  const a=[...s]; return !a.length?'':(a.length<=2?a.join('・'):a.length+'社'); }
+function closePlan(){
+  const t=closeToday(), all=[];
+  for(let k=-2;k<=1;k++) CLOSE_TAGS.forEach(g=>{ const b=new Date(t.getFullYear(),t.getMonth()+k,1); all.push(closeInfo(g,b.getFullYear(),b.getMonth())); });
+  all.sort((a,b)=>a.due-b.due||a.end-b.end);   // 締めの日が休みなら、次の営業日が「入れる日」
+  const has=c=>planSnaps.some(s=>s.dept==='土木'&&s.periodKey===c.key&&snapCloseTags(s).indexOf(c.tag)>=0);
+  const past=all.filter(c=>c.due<=t).slice(-4), next=all.find(c=>c.due>t);
+  return {miss:past.filter(c=>!has(c)).map(c=>Object.assign(c,{today:+c.due===+t})), next:next}; }
+function closeNextTxt(c){ return c.moved?(c.dueDay+' に '+c.name+'（'+c.day+'の分）'):(c.day+' の '+c.name); }
+function closeLineHtml(){
+  const p=closePlan(), w=c=>{ const x=closeWho(c.tag); return x?'・'+esc(x):''; };
+  if(p.miss.length) return p.miss.map(c=>'<div class="h4cl due"><b>'+(c.today?'今日は '+c.name+(c.moved?'（'+c.day+'）':'')+' の予定表を入れる日です':c.name+'（'+c.day+'）の予定表がまだです')+'</b><span>どっと原価で「締日 '+(c.tag==='1-末'?'31':c.tag.split('-')[1])+'・期間 '+c.range+'」を出して入れる'+w(c)+'</span><button type="button" class="h4pick main" data-slot="plan">入れる</button></div>').join('');
+  return '<div class="h4cl"><span>予定表は、今日までの分が全部入っています。次は '+closeNextTxt(p.next)+w(p.next)+'</span></div>'; }
 /* 予定表の〆チェック：土木スナップを「終了日の月（○月分）」でまとめ、締日から4サイクルの取込有無を表示。さらに「期（6月決算）」でグループ化し、現在の期だけ開く＝何年使っても広がらない */
 function renderCloseMatrix(){
   const box=$('closeMatrixBox'); if(!box) return;
@@ -5114,19 +5147,17 @@ function renderCloseMatrix(){
   const rows=Object.values(months).filter(r=>Object.keys(r.tags).length).sort((a,b)=> a.sort<b.sort?1:(a.sort>b.sort?-1:0));   // 締日が読めないスナップ（旧形式）は除外・新しい月順
   if(!rows.length){ box.style.display='none'; return; }
   box.style.display='';
-  const latest=rows[0], latestMiss=CLOSE_TAGS.filter(t=>!latest.tags[t]);
-  const _shime=x=>{ const t=String(x).split('-').pop(); return (/末/.test(t)?'末':t+'日')+'締め'; };   // 「16-15」→「15日締め」
-  const sum=$('closeMatrixSum'); if(sum) sum.textContent=latest.label+'：'+(latestMiss.length?(latestMiss.map(_shime).join('・')+' の予定表がまだです（4つのうち'+(4-latestMiss.length)+'つ取込済み）'):'4つの締めが全部そろっています');
+  const _cp=closePlan(); const sum=$('closeMatrixSum'); if(sum) sum.textContent=_cp.miss.length?(_cp.miss.map(c=>c.name+'（'+c.day+'）').join('・')+' の予定表がまだです'):('今日までの分は全部入っています（次は '+closeNextTxt(_cp.next)+'）');
   // 期でグループ化
   const fy={};
   rows.forEach(r=>{ const f=fiscalOf(r.periodKey)||{key:'other',label:'その他',span:'',endY:0}; if(!fy[f.key]) fy[f.key]={info:f, rows:[]}; fy[f.key].rows.push(r); });
   const fyList=Object.values(fy).sort((a,b)=> (b.info.endY||0)-(a.info.endY||0));   // 新しい期が上
   const tbl=g=>'<div class="cmwrap"><table class="cmtable"><thead><tr><th class="mon">月</th>'+CLOSE_TAGS.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'
-    +g.rows.map(r=>'<tr><td class="mon">'+esc(r.label)+'</td>'+CLOSE_TAGS.map(t=> r.tags[t]?'<td><span class="cv ok">✓</span></td>':'<td><span class="cv miss">未</span></td>').join('')+'</tr>').join('')
+    +g.rows.map(r=>'<tr><td class="mon">'+esc(r.label)+'</td>'+CLOSE_TAGS.map(t=> r.tags[t]?'<td><span class="cv ok">✓</span></td>':(function(){ const k=String(r.periodKey||''); if(/^\d{6}$/.test(k)){ const c=closeInfo(t,+k.slice(0,4),+k.slice(4)-1); if(c.due>closeToday()) return '<td><span class="cvnext">'+c.day+'</span></td>'; } return '<td><span class="cv miss">未</span></td>'; })()).join('')+'</tr>').join('')
     +'</tbody></table></div>';
   let h='';
   fyList.forEach((g,gi)=>{ h+='<details class="fy"'+(gi===0?' open':'')+'><summary><b>'+esc(g.info.label)+'</b>'+(g.info.span?' <span class="fysub">'+esc(g.info.span)+'</span>':'')+' <span class="fycnt">'+g.rows.length+'ヶ月</span></summary>'+tbl(g)+'</details>'; });
-  h+='<div class="cmfoot">緑✓＝取込済／<span class="miss">アンバー未＝未取込</span>。終了日の月で「○月分」、締日で4サイクルを判定。<b>6月決算</b>＝7月〜翌6月を1期にまとめ、古い期は畳んでいます。</div>';
+  h+='<div class="cmfoot">緑✓＝取込済／<span class="miss">アンバー未＝未取込</span>／日付＝まだ来ていない締め。終了日の月で「○月分」、締日で4サイクルを判定。<b>6月決算</b>＝7月〜翌6月を1期にまとめ、古い期は畳んでいます。</div>';
   const inner=$('closeMatrix'); if(inner) inner.innerHTML=h;
 }
 
@@ -5629,6 +5660,7 @@ function renderHome(){
   ];
   slots.forEach(s=>{ if(s.st==='ng') s.main=1; });
   const SI=s=>s.st==='ok'?'<span class="ok">✓ '+s.stt+'</span>':s.st==='ng'?'<span class="ng">● '+s.stt+'</span>':'<span class="opt">'+s.stt+'</span>';
+  let cl=$('h4Close'); if(!cl){ cl=document.createElement('div'); cl.id='h4Close'; $('h4Imps').parentNode.insertBefore(cl,$('h4Imps')); } cl.innerHTML=(isDob&&planSnaps.some(x=>x.dept==='土木'))?closeLineHtml():'';
   $('h4Imps').innerHTML=slots.map((s,i)=>'<div class="h4imp'+(s.st==='ng'?' need':'')+'" data-slot="'+s.k+'" title="'+esc(s.what)+'（この枠にファイルをドラッグしても入れられます）"><span class="ft"><b class="'+s.ft+' h4num">'+s.ext+'</b></span>'
     +'<div class="mid"><div class="t"><span class="no">'+'①②③'[i]+'</span><b>'+s.name+'</b>'+(h4HasDetail(s.k)?'<button type="button" class="h4see" data-see="'+s.k+'">'+(s.k==='plan'?'期間を見る':'中身')+' ›</button>':'')+'</div>'
     +(s.k==='plan'?'<div class="h4mcs">'+h4PlanChips()+'</div></div>':'<div class="st">'+SI(s)+'<span class="x" title="'+esc(s.x)+'">'+esc(s.x)+'</span></div></div>')
